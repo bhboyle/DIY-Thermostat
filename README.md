@@ -13,7 +13,7 @@
 ## Project Overview
 A Home Assistant-integrated thermostat for controlling a Lennox furnace with York heat pump and propane auxiliary heating. This project uses an ESP32-S3-Touch-LCD-3.5 for display/control and ESPHome for firmware management.
 
-## Current Status: Phase 1 - Testing Configuration Ready
+## Current Status: Phase 1 - Initial Development (Testing Configuration)
 
 ### Completed ✅
 1. **Hardware Specifications** (`HARDWARE_SPECIFICATIONS.md`)

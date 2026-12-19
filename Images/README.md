@@ -1,10 +1,7 @@
-  # Images
+# Images
 
-  UI screenshots, breadboard photos, and circuit diagrams
+UI screenshots, breadboard photos and circuit diagrams.
 
-  - `ui_screenshot_*.png` - LVGL UI screenshots
-  - `breadboard_*.jpg` - Breadboard test setup photos
-  - `assembled_*.jpg` - Final assembly photos
-
-
-
+- `ui_screenshot_*.png`: LVGL UI screenshots
+- `breadboard_*.jpg`: bench-test setup photos
+- `assembled_*.jpg`: final assembly photos

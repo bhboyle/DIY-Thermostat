@@ -1,7 +1,7 @@
-  # Schematics
+# Schematics
 
-  Circuit diagrams and PCB layouts
+Circuit diagrams and PCB layouts.
 
-  - `breadboard_circuit.pdf` - Breadboard test circuit
-  - `protection_circuit.pdf` - SSR protection details
-  - `pcb_*.kicad` - KiCad PCB design files (Phase 4)
+- `breadboard_circuit.pdf`: bench-test circuit
+- `protection_circuit.pdf`: relay input and output protection details
+- `pcb_*`: KiCad PCB design files (Phase 4)

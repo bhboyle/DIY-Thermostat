@@ -1,226 +1,112 @@
-# DIY Thermostat Project - ESP32-S3 with Heat Pump Control
+# DIY Thermostat - ESP32-S3 Touchscreen for a Dual-Fuel Heat Pump
 
-## 🙏 Credits & Inspiration
+A Home Assistant-integrated touchscreen thermostat for a **Lennox propane furnace with a York heat pump** (a dual-fuel system), built on the Waveshare ESP32-S3-Touch-LCD-3.5 and ESPHome.
 
-**Inspired by:** [Smart Thermostat DIY Project](https://www.youtube.com/watch?v=jybWkeViPYw&t=514s) - YouTube Tutorial
+## Credits & Inspiration
 
-**Main Developer:** Claude (AI Assistant) - Firmware design, hardware specification, and project architecture
+**Inspired by:** [Smart Thermostat DIY Project](https://www.youtube.com/watch?v=jybWkeViPYw&t=514s) - YouTube tutorial
 
-**Project Lead:** bhboyle - Hardware selection, project planning, and system integration
+**Main Developer:** Claude (AI assistant) - firmware design, hardware specification and project architecture
+
+**Project Lead:** bhboyle - hardware selection, project planning and system integration
 
 ---
 
-## Project Overview
-A Home Assistant-integrated thermostat for controlling a Lennox furnace with York heat pump and propane auxiliary heating. This project uses an ESP32-S3-Touch-LCD-3.5 for display/control and ESPHome for firmware management.
+## Status: Phase 1 - Bench Test (hardware not yet tested)
 
-## Current Status: Phase 1 - Initial Development (Testing Configuration)
+The test firmware (`esphome_thermostat_test.yaml`) passes `esphome config` but has **not yet run on the hardware**. It lets you drive each HVAC output from the touchscreen so you can check the wiring, relays and interlocks on the bench. It does not control temperature yet, and it must not be connected to the furnace or heat pump (see Phase 2).
 
-### Completed ✅
-1. **Hardware Specifications** (`HARDWARE_SPECIFICATIONS.md`)
-   - Component datasheets and specifications
-   - ESP32-S3-Touch-LCD-3.5 pinout analysis
-   - Safe GPIO pin assignments for SSR control
-   - Power budget calculations
-   - Bill of materials
+## How It Works
 
-2. **Test Code Planning**
-   - 5 HVAC modes (Heating, Cooling, Aux Heat, Fan Only, Off)
-   - Interlock logic preventing simultaneous modes
-   - Heat pump invert toggle for signaling flexibility
-   - LVGL-based touch UI design
+The thermostat switches the furnace's 24 VAC control wires with solid-state relays, just like a commercial thermostat:
 
-3. **ESPHome Configuration** (`esphome_thermostat_test.yaml`)
-   - Display and touch interface setup
-   - 5 SSR control pins with mode scripts
-   - BME280 temperature/humidity sensor integration
-   - Heat pump invert functionality
-   - Safety interlocks
-   - Persistent storage for settings
+| GPIO | Terminal | Function |
+|------|----------|----------|
+| 17 | **O/B** | Heat pump reversing valve: selects heating or cooling. Its polarity is a setting (**O** = energized in cooling, **B** = energized in heating) so either wiring works. |
+| 18 | **Y** | Compressor call (heat pump runs, in heating or cooling) |
+| 21 | **G** | Indoor blower |
+| 38 | **W2** | Auxiliary heat: the propane furnace |
+| 39 | n/a | Spare |
 
-## Hardware Components
+| Mode | Outputs on |
+|------|-----------|
+| HEAT | Y, G, O/B in heat position |
+| COOL | Y, G, O/B in cool position |
+| AUX HEAT | W2 only (heat pump off; the furnace runs its own blower) |
+| FAN | G |
+| OFF | none |
 
-### Main Controller
-- **ESP32-S3-Touch-LCD-3.5** (Waveshare)
-  - 3.5" LCD Display (480x320)
-  - Touch input (FT6236)
-  - Dual-core 240MHz processor
-  - 16MB Flash, 8MB PSRAM
+Safety rules in the firmware:
+- **Compressor minimum off-time (5 min):** once Y turns off, it stays off for at least 5 minutes, including after a reboot or power cut. The screen shows a countdown.
+- The reversing valve only changes while the compressor is off, so switching between HEAT and COOL always waits out the off-time.
+- The compressor (Y) and the propane furnace (W2) are never on together.
+- The system always starts in OFF; only the O/B setting is remembered across reboots.
 
-### SSR Control Modules
-- **AQV252G** - High current (25A) for heat pump, auxiliary heat
-- **AQW212EH** - Low current (8A) for furnace fan, cooling
+## Hardware
 
-### Sensors
-- **BME280** - Temperature, humidity, pressure (I2C)
+| Part | Role |
+|------|------|
+| Waveshare ESP32-S3-Touch-LCD-3.5 | Controller: 3.5" 320×480 ST7796 display, FT6336 touch, ESP32-S3 with 16 MB flash and 8 MB PSRAM |
+| Panasonic AQV252G, AQW212EH | PhotoMOS solid-state relays (60 V, optically isolated) |
+| BME280 | Room temperature and humidity |
+| LM2596HVS-5.0 + bridge rectifier | 5 V supply from the furnace's 24 VAC |
+| SMBJ43CA | Surge protection on each relay output |
 
-### Power Supply
-- **LM2596HSV-5.0** - 5V buck converter (3A max)
+Full pinout, wiring, power design and bill of materials: **[HARDWARE_SPECIFICATIONS.md](HARDWARE_SPECIFICATIONS.md)**
 
-### Protection
-- **SMBJ43CA** TVS diodes on all SSR outputs
+## Getting Started
 
-## GPIO Pin Assignments
+Flashing, bench wiring and the test checklist: **[GETTING_STARTED.md](GETTING_STARTED.md)**
 
-| GPIO | Function | SSR Type | Purpose |
-|------|----------|----------|---------|
-| 4 | Heat Pump | AQV252G | Heat pump compressor |
-| 9 | Auxiliary Heat | AQV252G | Propane ignition/heating |
-| 10 | Furnace Fan | AQW212EH | Blower motor |
-| 11 | Cooling | AQW212EH | AC cooling |
-| 12 | System Enable | AQW212EH | Master control (future) |
-
-**Reserved Pins (DO NOT USE)**
-- GPIO 1-3, 5-6: Display (SPI)
-- GPIO 7-8: Touch/Sensors (I2C)
-- GPIO 0: BOOT button
-
-## Files in This Project
-
-```
-DIY-Thermostat/
-├── README.md                           (This file)
-├── HARDWARE_SPECIFICATIONS.md          (Component specs & pinout)
-├── esphome_thermostat_test.yaml        (Test firmware configuration)
-└── secrets.yaml                        (Create this before flashing)
-```
-
-## Ready to Test? Here's What You Need:
-
-### 1. Create `secrets.yaml`
-```yaml
-wifi_ssid: "YOUR_WIFI_SSID"
-wifi_password: "YOUR_WIFI_PASSWORD"
-api_key: "YOUR_API_ENCRYPTION_KEY"  # Generate with: esphome secrets generate-key
-```
-
-### 2. Install ESPHome (if needed)
+In short:
 ```bash
 pip install esphome
-```
-
-### 3. Flash to ESP32-S3
-```bash
-cd /home/bboyle/Media/Development/DIY-Thermostat
+cp secrets.yaml.example secrets.yaml   # then fill it in
 esphome run esphome_thermostat_test.yaml
 ```
 
-### 4. Test Procedure
-1. **Power on** - System starts in OFF mode
-2. **Verify Display** - LVGL UI should show 5 mode buttons + invert toggle
-3. **Test Touch** - Press each mode button and verify:
-   - Correct SSR pins light up
-   - Other modes turn off (interlock works)
-   - Log messages show mode changes
-4. **Test Invert Toggle** - Toggle heat pump invert and verify:
-   - Setting persists across reboots
-   - Mode re-applies with new invert logic
-5. **Test Sensor** - Verify BME280 temperature reading displays correctly
-6. **Monitor Logs** - Watch esphome logs for any errors
+## Project Files
 
-## HVAC Control Logic
+```
+DIY-Thermostat/
+├── README.md                     Overview (this file)
+├── HARDWARE_SPECIFICATIONS.md    Pinout, wiring, power, BOM
+├── GETTING_STARTED.md            Flashing and bench-test checklist
+├── esphome_thermostat_test.yaml  Phase 1 test firmware
+├── secrets.yaml.example          Template for secrets.yaml (which is not committed)
+├── LICENSE                       MIT License
+├── Images/                       Photos and screenshots
+└── Schematic/                    Circuit diagrams
+```
 
-### Mode: OFF
-- All SSRs OFF
-- Safe shutdown state
+## Roadmap
 
-### Mode: HEATING
-- Heat Pump: ON (inverted: OFF)
-- Auxiliary Heat: OFF
-- Fan: ON
-- Cooling: OFF (hard interlock)
+**Phase 1 - Bench test** (current)
+- [x] Board pinout checked against the Waveshare schematic
+- [x] Test firmware with five modes, O/B setting and interlocks
+- [x] Compressor minimum off-time and safe reversing-valve changes
+- [ ] Bench test passes on real hardware
 
-### Mode: COOLING
-- Heat Pump: ON (inverted: OFF)
-- Auxiliary Heat: OFF (hard interlock)
-- Fan: ON
-- Cooling: ON
+**Phase 2 - Thermostat control** (required before connecting to the furnace)
+- [ ] Setpoint and hysteresis using ESPHome's `thermostat` climate component
+- [ ] Compressor minimum run-time (the minimum off-time is already in place)
+- [ ] Dual-fuel changeover: heat pump above a balance-point temperature, propane below it
+- [ ] Sensor failure detection (fail to OFF)
 
-### Mode: AUX HEAT
-- Heat Pump: OFF
-- Auxiliary Heat: ON
-- Fan: ON
-- Cooling: OFF (hard interlock)
+**Phase 3 - Home Assistant**
+- [ ] Climate entity with schedules and setpoints from Home Assistant
+- [ ] Outdoor temperature for the dual-fuel changeover
 
-### Mode: FAN ONLY
-- Heat Pump: OFF
-- Auxiliary Heat: OFF
-- Fan: ON
-- Cooling: OFF
-
-## Heat Pump Invert Toggle
-
-**Normal Mode (Invert = OFF)**
-- Heating: Heat pump GPIO = ON
-- Cooling: Heat pump GPIO = OFF
-
-**Inverted Mode (Invert = ON)**
-- Heating: Heat pump GPIO = OFF
-- Cooling: Heat pump GPIO = ON
-
-This allows testing different heat pump signaling without changing hardware.
-
-## Next Steps (After Testing)
-
-1. **Phase 2: Sensor Integration**
-   - Add temperature setpoint adjustment via touch
-   - Display current temp vs setpoint
-   - Implement simple temperature-based control
-
-2. **Phase 3: Home Assistant Integration**
-   - Connect via WiFi
-   - Expose climate entity to Home Assistant
-   - Integrate with daily scheduling
-
-3. **Phase 4: PCB Design**
-   - Design custom circuit board
-   - Add terminal blocks for furnace connections
-   - Add power supply onboard
-   - Design 3D-printed enclosure
-
-4. **Phase 5: Production Build**
-   - Order PCB
-   - Assemble hardware
-   - Final testing with furnace system
-
-## Troubleshooting
-
-### Display Not Showing
-- Verify GPIO 5, 1, 2, 3 are connected correctly to LCD
-- Check backlight on GPIO 6
-- Ensure ILI9488 driver is correct
-
-### Touch Not Working
-- Verify I2C connection (GPIO 7, 8)
-- Confirm FT6236 address (0x38)
-- Check interrupt pin GPIO 16
-
-### SSRs Not Switching
-- Verify GPIO 4, 9, 10, 11, 12 have 3.3V when on
-- Check SSR input voltage with multimeter
-- Verify no conflicts with other GPIO functions
-
-### BME280 Not Reading
-- Verify I2C address (0x76 or 0x77)
-- Check SDA/SCL pull-ups
-- Confirm I2C bus not overloaded
+**Phase 4 - Permanent build**
+- [ ] Schematic and PCB (KiCad) with terminal block, rectifier and power supply
+- [ ] 3D-printed wall enclosure with a ventilated sensor area
 
 ## Resources
 
-- [ESPHome Documentation](https://esphome.io/)
-- [ESP32-S3 Datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf)
-- [LVGL Documentation](https://docs.lvgl.io/)
-- [Home Assistant Integration](https://www.home-assistant.io/)
+- [ESPHome](https://esphome.io/): [LVGL](https://esphome.io/components/lvgl/), [Thermostat climate](https://esphome.io/components/climate/thermostat/)
+- [Waveshare ESP32-S3-Touch-LCD-3.5 wiki](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-3.5)
+- [Home Assistant](https://www.home-assistant.io/)
 
-## Notes for Future Development
+## License
 
-- GPIO 12 (System Enable) reserved for future safety interlock
-- Touch interface expandable for temperature adjustment
-- Climate entity included but not fully configured yet
-- Configuration supports both normal and inverted heat pump signaling
-- All settings persist across power cycles
-
----
-
-**Last Updated:** December 18, 2026
-**Status:** Ready for hardware testing
-**Next Action:** Flash firmware to ESP32-S3 when hardware arrives
+[MIT](LICENSE). This project switches HVAC equipment: build and use it at your own risk, and follow your local electrical codes.

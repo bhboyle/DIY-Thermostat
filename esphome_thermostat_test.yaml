@@ -1,470 +1,560 @@
-# DIY Thermostat - ESPHome Test Configuration
-# ESP32-S3-Touch-LCD-3.5 with 5 SSR Control Modes
-# Purpose: Test GPIO control, touch interface, and interlock logic
+# DIY Thermostat - ESPHome Bench-Test Configuration
+# Board: Waveshare ESP32-S3-Touch-LCD-3.5 (ESP32-S3R8, ST7796 LCD, FT6336 touch)
+#
+# Purpose: manually drive the four HVAC control outputs from the touchscreen
+# so the wiring, the SSRs and the interlocks can be checked on the bench.
+# This is NOT a thermostat yet: there is no temperature control.
+#
+# Compressor protection (active in this test firmware):
+#   - Minimum off-time: once Y turns off, it cannot turn on again for
+#     compressor_min_off_s seconds (default 300 = 5 min). This also applies
+#     after boot, so a power blip cannot short-cycle the compressor.
+#   - The reversing valve (O/B) only changes while Y is off; changing between
+#     HEAT and COOL therefore always waits out the minimum off-time.
+#   - Y and W2 (propane) are never on at the same time.
+# Not yet implemented: minimum run-time (Phase 2).
+#
+# Output terminals (standard thermostat wiring designations):
+#   GPIO17  O/B  Reversing valve (heat / cool select)   header J8 pin 16
+#   GPIO18  Y    Compressor call                        header J8 pin 18
+#   GPIO21  G    Indoor blower (fan)                    header J8 pin 5
+#   GPIO38  W2   Auxiliary heat (propane furnace)       header J8 pin 7
+#   GPIO39  --   Spare / reserved                       header J8 pin 9
+#
+# Pin numbers come from the Waveshare schematic. GPIO17/18/21/38/39 are shared
+# with the camera connector, so do NOT fit a camera.
+
+substitutions:
+  device_name: diy-thermostat-test
+  friendly_name: DIY Thermostat Test
+  # Compressor minimum off-time in seconds. 300 (5 min) is the usual value.
+  # Lower it only for bench testing with nothing connected, then set it back.
+  compressor_min_off_s: "300"
 
 esphome:
-  name: diy-thermostat-test
-  friendly_name: DIY Thermostat Test
-  platform: esp32
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  on_boot:
+    # Priority -100 runs after the outputs, display and LVGL are set up.
+    priority: -100
+    then:
+      - logger.log: "DIY Thermostat booting - forcing OFF mode"
+      - script.execute: set_off_mode
+      - script.execute: update_ob_label
+
+esp32:
   board: esp32-s3-devkitc-1
   variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
 
-# WiFi Configuration (optional for testing, but useful for OTA updates)
+# ESP32-S3R8 has 8 MB octal PSRAM (this also takes GPIO33-37).
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  level: DEBUG
+
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
 
-  # Enable fallback hotspot if WiFi fails
-  ap:
-    ssid: "DIY Thermostat Test Fallback"
-    password: "12345678"
-
-captive_portal:
-
-# Enable logging
-logger:
-  level: DEBUG
-
-# Enable OTA updates
-ota:
-  - platform: esphome
-
-# Enable Home Assistant API (optional for testing)
 api:
   encryption:
     key: !secret api_key
 
-# Enable Dashboard password (optional)
-web_server:
-  port: 80
+ota:
+  - platform: esphome
 
----
-
-# GPIO DEFINITIONS
-# SSR Control Pins (all outputs, 3.3V logic)
+# ---------------------------------------------------------------------------
+# Settings kept across reboots
+# ---------------------------------------------------------------------------
 globals:
-  # Heat pump invert flag (true = inverted signaling)
-  - id: heat_pump_inverted
+  # false = "O" wiring: reversing valve energized in COOLING (Lennox, York, most brands)
+  # true  = "B" wiring: reversing valve energized in HEATING (Rheem/Ruud and some others)
+  - id: ob_energize_on_heat
     type: bool
-    restore_value: yes
-    initial_value: 'false'
+    restore_value: true
+    initial_value: "false"
 
-  # Current HVAC mode (0=OFF, 1=HEATING, 2=COOLING, 3=AUX_HEAT, 4=FAN_ONLY)
-  - id: current_hvac_mode
+  # Current mode: 0=OFF 1=HEAT (heat pump) 2=COOL 3=AUX HEAT (propane) 4=FAN.
+  # Deliberately NOT restored: the system always starts in OFF.
+  - id: current_mode
     type: int
-    restore_value: yes
-    initial_value: '0'
+    restore_value: false
+    initial_value: "0"
 
----
+  - id: mode_name
+    type: std::string
+    restore_value: false
+    initial_value: '"OFF"'
 
-# SSR OUTPUT PINS
+  # millis() when Y last turned off. 0 at boot, so the minimum off-time
+  # also runs from power-up.
+  - id: compressor_off_since
+    type: uint32_t
+    restore_value: false
+    initial_value: "0"
+
+  # true while a compressor start is waiting out the minimum off-time
+  - id: compressor_waiting
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+# ---------------------------------------------------------------------------
+# HVAC control outputs (drive the PhotoMOS SSR input LEDs)
+# ---------------------------------------------------------------------------
+# Internal switches (not exposed to Home Assistant) so the interlocks in the
+# mode scripts cannot be bypassed. ALWAYS_OFF = de-energized at boot.
+switch:
+  - platform: gpio
+    id: out_ob
+    pin: GPIO17
+    internal: true
+    restore_mode: ALWAYS_OFF
+  - platform: gpio
+    id: out_y
+    pin: GPIO18
+    internal: true
+    restore_mode: ALWAYS_OFF
+  - platform: gpio
+    id: out_g
+    pin: GPIO21
+    internal: true
+    restore_mode: ALWAYS_OFF
+  - platform: gpio
+    id: out_w2
+    pin: GPIO38
+    internal: true
+    restore_mode: ALWAYS_OFF
+
 output:
-  # Heat Pump Control (GPIO 4)
-  - platform: gpio
-    pin: GPIO4
-    id: ssr_heat_pump
+  # LCD backlight
+  - platform: ledc
+    id: backlight_pwm
+    pin: GPIO6
 
-  # Auxiliary Heat / Propane (GPIO 9)
-  - platform: gpio
-    pin: GPIO9
-    id: ssr_aux_heat
+light:
+  - platform: monochromatic
+    id: backlight
+    name: "Backlight"
+    output: backlight_pwm
+    restore_mode: ALWAYS_ON
 
-  # Furnace Fan / Blower (GPIO 10)
-  - platform: gpio
-    pin: GPIO10
-    id: ssr_fan
-
-  # Cooling Control (GPIO 11)
-  - platform: gpio
-    pin: GPIO11
-    id: ssr_cooling
-
-  # System Enable (GPIO 12) - Reserved for future use
-  - platform: gpio
-    pin: GPIO12
-    id: ssr_system_enable
-
----
-
-# DISPLAY & TOUCH CONFIGURATION
-spi:
-  clk_pin: GPIO5
-  mosi_pin: GPIO1
-  miso_pin: GPIO2
-
-display:
-  - platform: ili9xxx
-    model: ILI9488
-    cs_pin: GPIO3
-    dc_pin: GPIO3
-    reset_pin: GPIO0
-    rotation: 0
-    update_interval: 50ms
-
-    # LVGL UI Configuration
-    dimensions:
-      width: 480
-      height: 320
-    color_space: RGB565
-
-    lvgl_config:
-      theme: basic
-      bg_color: 0x1a1a1a
-      text_color: 0xFFFFFF
-      border_color: 0x444444
-
-      # Main Container
-      objects:
-        - id: main_screen
-          type: obj
-          size:
-            width: 480
-            height: 320
-          bg_color: 0x1a1a1a
-          border_width: 0
-
-          # Title
-          - id: title_label
-            type: label
-            size:
-              width: 480
-              height: 40
-            pos:
-              x: 0
-              y: 10
-            text: "HVAC Test Control"
-            text_font: unscii_16
-            text_color: 0x00FF00
-            align: center
-
-          # Mode Buttons Row 1 (Heating, Cooling)
-          - id: btn_heating
-            type: btn
-            size:
-              width: 100
-              height: 50
-            pos:
-              x: 50
-              y: 70
-            text: "HEATING"
-            text_font: unscii_8
-            bg_color: 0x444444
-            border_color: 0x888888
-            border_width: 2
-            text_color: 0xFFFFFF
-            on_click:
-              - logger.log: "Heating button pressed"
-              - script.execute: set_heating_mode
-
-          - id: btn_cooling
-            type: btn
-            size:
-              width: 100
-              height: 50
-            pos:
-              x: 330
-              y: 70
-            text: "COOLING"
-            text_font: unscii_8
-            bg_color: 0x444444
-            border_color: 0x888888
-            border_width: 2
-            text_color: 0xFFFFFF
-            on_click:
-              - logger.log: "Cooling button pressed"
-              - script.execute: set_cooling_mode
-
-          # Mode Buttons Row 2 (Aux Heat, Fan Only)
-          - id: btn_aux_heat
-            type: btn
-            size:
-              width: 100
-              height: 50
-            pos:
-              x: 50
-              y: 140
-            text: "AUX HEAT"
-            text_font: unscii_8
-            bg_color: 0x444444
-            border_color: 0x888888
-            border_width: 2
-            text_color: 0xFFFFFF
-            on_click:
-              - logger.log: "Aux Heat button pressed"
-              - script.execute: set_aux_heat_mode
-
-          - id: btn_fan_only
-            type: btn
-            size:
-              width: 100
-              height: 50
-            pos:
-              x: 330
-              y: 140
-            text: "FAN ONLY"
-            text_font: unscii_8
-            bg_color: 0x444444
-            border_color: 0x888888
-            border_width: 2
-            text_color: 0xFFFFFF
-            on_click:
-              - logger.log: "Fan Only button pressed"
-              - script.execute: set_fan_only_mode
-
-          # OFF Button (Row 3)
-          - id: btn_off
-            type: btn
-            size:
-              width: 100
-              height: 50
-            pos:
-              x: 190
-              y: 210
-            text: "OFF"
-            text_font: unscii_8
-            bg_color: 0x660000
-            border_color: 0xFF0000
-            border_width: 2
-            text_color: 0xFFFFFF
-            on_click:
-              - logger.log: "OFF button pressed"
-              - script.execute: set_off_mode
-
-          # Heat Pump Invert Toggle
-          - id: lbl_invert
-            type: label
-            size:
-              width: 150
-              height: 20
-            pos:
-              x: 50
-              y: 275
-            text: "Heat Pump Invert:"
-            text_font: unscii_8
-            text_color: 0xFFFFFF
-            align: left
-
-          - id: btn_invert_toggle
-            type: btn
-            size:
-              width: 60
-              height: 30
-            pos:
-              x: 210
-              y: 270
-            text: "OFF"
-            text_font: unscii_8
-            bg_color: 0x444444
-            border_color: 0x888888
-            border_width: 1
-            text_color: 0xFFFFFF
-            on_click:
-              - logger.log: "Heat Pump Invert toggle pressed"
-              - script.execute: toggle_invert
-
----
-
-# SCRIPTS FOR MODE CONTROL
-script:
-  # Set Heating Mode
-  - id: set_heating_mode
-    then:
-      - logger.log: "Setting HEATING mode"
-      - globals.set:
-          id: current_hvac_mode
-          value: '1'
-      # Heat Pump ON (or OFF if inverted)
-      - if:
-          condition:
-            lambda: 'return id(heat_pump_inverted);'
-          then:
-            - output.turn_off: ssr_heat_pump
-          else:
-            - output.turn_on: ssr_heat_pump
-      # Aux Heat OFF
-      - output.turn_off: ssr_aux_heat
-      # Fan ON
-      - output.turn_on: ssr_fan
-      # Cooling OFF (hard interlock)
-      - output.turn_off: ssr_cooling
-      - logger.log: "HEATING mode active"
-
-  # Set Cooling Mode
-  - id: set_cooling_mode
-    then:
-      - logger.log: "Setting COOLING mode"
-      - globals.set:
-          id: current_hvac_mode
-          value: '2'
-      # Heat Pump ON (or OFF if inverted)
-      - if:
-          condition:
-            lambda: 'return id(heat_pump_inverted);'
-          then:
-            - output.turn_on: ssr_heat_pump
-          else:
-            - output.turn_off: ssr_heat_pump
-      # Aux Heat OFF (hard interlock - never cool with aux heat)
-      - output.turn_off: ssr_aux_heat
-      # Fan ON
-      - output.turn_on: ssr_fan
-      # Cooling ON
-      - output.turn_on: ssr_cooling
-      - logger.log: "COOLING mode active"
-
-  # Set Auxiliary Heat Mode
-  - id: set_aux_heat_mode
-    then:
-      - logger.log: "Setting AUX HEAT mode"
-      - globals.set:
-          id: current_hvac_mode
-          value: '3'
-      # Heat Pump OFF
-      - output.turn_off: ssr_heat_pump
-      # Aux Heat ON
-      - output.turn_on: ssr_aux_heat
-      # Fan ON
-      - output.turn_on: ssr_fan
-      # Cooling OFF (hard interlock)
-      - output.turn_off: ssr_cooling
-      - logger.log: "AUX HEAT mode active"
-
-  # Set Fan Only Mode
-  - id: set_fan_only_mode
-    then:
-      - logger.log: "Setting FAN ONLY mode"
-      - globals.set:
-          id: current_hvac_mode
-          value: '4'
-      # Heat Pump OFF
-      - output.turn_off: ssr_heat_pump
-      # Aux Heat OFF
-      - output.turn_off: ssr_aux_heat
-      # Fan ON
-      - output.turn_on: ssr_fan
-      # Cooling OFF
-      - output.turn_off: ssr_cooling
-      - logger.log: "FAN ONLY mode active"
-
-  # Set OFF Mode
-  - id: set_off_mode
-    then:
-      - logger.log: "Setting OFF mode"
-      - globals.set:
-          id: current_hvac_mode
-          value: '0'
-      # All SSRs OFF
-      - output.turn_off: ssr_heat_pump
-      - output.turn_off: ssr_aux_heat
-      - output.turn_off: ssr_fan
-      - output.turn_off: ssr_cooling
-      - logger.log: "OFF mode active - all SSRs disabled"
-
-  # Toggle Heat Pump Invert Setting
-  - id: toggle_invert
-    then:
-      - logger.log: "Toggling Heat Pump Invert"
-      - globals.set:
-          id: heat_pump_inverted
-          value: !lambda 'return !id(heat_pump_inverted);'
-      - logger.log:
-          format: "Heat Pump Inverted: %s"
-          args: ['id(heat_pump_inverted) ? "TRUE" : "FALSE"']
-      # Re-apply current mode with new invert setting
-      - if:
-          condition:
-            lambda: 'return id(current_hvac_mode) == 1;'
-          then:
-            - script.execute: set_heating_mode
-      - if:
-          condition:
-            lambda: 'return id(current_hvac_mode) == 2;'
-          then:
-            - script.execute: set_cooling_mode
-
----
-
-# TOUCH INTERFACE CONFIGURATION
-touchscreen:
-  platform: ft6236
-  id: touchscreen_ft6236
-  address: 0x38
-  interrupt_pin: GPIO16
-
----
-
-# I2C BUS FOR SENSORS
+# ---------------------------------------------------------------------------
+# Buses and on-board devices
+# ---------------------------------------------------------------------------
+# On-board I2C bus. Already in use: TCA9554 0x20, FT6336 0x38, ES8311 0x18,
+# AXP2101 0x34, PCF85063 0x51, QMI8658 0x6B. The BME280 (0x76) adds no conflict.
 i2c:
+  id: bus_a
   sda: GPIO8
   scl: GPIO7
   scan: true
-  id: bus_a
 
-# BME280 SENSOR CONFIGURATION
+# TCA9554 I/O expander: EXIO1 = LCD reset, EXIO2 = touch interrupt
+pca9554:
+  - id: io_expander
+    address: 0x20
+
+spi:
+  - id: lcd_spi
+    clk_pin: GPIO5
+    mosi_pin: GPIO1
+    miso_pin: GPIO2
+
+display:
+  - platform: ili9xxx
+    id: main_display
+    model: ST7796
+    spi_id: lcd_spi
+    dc_pin: GPIO3
+    reset_pin:
+      pca9554: io_expander
+      number: 1
+    invert_colors: true
+    dimensions:
+      width: 320
+      height: 480
+    data_rate: 40MHz
+    auto_clear_enabled: false
+    update_interval: never
+
+touchscreen:
+  - platform: ft63x6
+    id: main_touch
+    display: main_display
+
+# ---------------------------------------------------------------------------
+# Sensors
+# ---------------------------------------------------------------------------
 sensor:
-  # Temperature
   - platform: bme280_i2c
     i2c_id: bus_a
     address: 0x76
+    update_interval: 10s
     temperature:
       name: "Temperature"
-      id: bme280_temperature
-      unit_of_measurement: "°C"
+      id: room_temperature
       accuracy_decimals: 1
-
-    # Humidity
+      on_value:
+        - lvgl.label.update:
+            id: lbl_temp
+            text:
+              format: "%.1f °C"
+              args: ["x"]
     humidity:
       name: "Humidity"
-      id: bme280_humidity
-      unit_of_measurement: "%"
-      accuracy_decimals: 1
-
-    # Pressure
+      id: room_humidity
+      accuracy_decimals: 0
+      on_value:
+        - lvgl.label.update:
+            id: lbl_humidity
+            text:
+              format: "%.0f %% RH"
+              args: ["x"]
     pressure:
       name: "Pressure"
-      id: bme280_pressure
-      unit_of_measurement: "hPa"
+      id: room_pressure
       accuracy_decimals: 1
 
-    # Update interval
-    update_interval: 10s
-
----
-
-# BINARY SENSORS FOR SSR FEEDBACK (Optional - for status monitoring)
-binary_sensor:
-  # Virtual sensors for display status
+text_sensor:
   - platform: template
-    name: "Heat Pump Active"
-    id: heat_pump_status
-    lambda: |-
-      if (id(heat_pump_inverted)) {
-        return !id(ssr_heat_pump).current_output > 0.5;
-      } else {
-        return id(ssr_heat_pump).current_output > 0.5;
-      }
+    id: mode_text
+    name: "HVAC Test Mode"
+    update_interval: never
 
----
+# ---------------------------------------------------------------------------
+# Touch UI (480 x 320 landscape)
+# ---------------------------------------------------------------------------
+lvgl:
+  displays:
+    - main_display
+  touchscreens:
+    - main_touch
+  buffer_size: 25%
+  rotation: 90
+  style_definitions:
+    - id: mode_btn
+      bg_color: 0x333333
+      border_color: 0x888888
+      border_width: 2
+      radius: 6
+  pages:
+    - id: main_page
+      bg_color: 0x101010
+      widgets:
+        - label:
+            align: TOP_MID
+            y: 6
+            text: "HVAC Bench Test"
+            text_font: montserrat_20
+            text_color: 0x00FF00
 
-# CLIMATE ENTITY (Optional - for future Home Assistant integration)
-climate:
-  - platform: thermostat
-    name: "DIY Thermostat Test"
-    sensor: bme280_temperature
-    min_temperature: 15°C
-    max_temperature: 30°C
-    target_temperature: 21°C
-    ac_mode: true
-    away_heating_temperature: 15°C
-    away_cooling_temperature: 25°C
-    idle_action: "FAN_ONLY"
+        - label:
+            id: lbl_temp
+            x: 12
+            y: 8
+            text: "--.- °C"
+            text_color: 0xFFFFFF
+        - label:
+            id: lbl_humidity
+            align: TOP_RIGHT
+            x: -12
+            y: 8
+            text: "-- % RH"
+            text_color: 0xFFFFFF
 
----
+        # Mode buttons
+        - button:
+            id: btn_heat
+            styles: mode_btn
+            x: 20
+            y: 50
+            width: 130
+            height: 60
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "HEAT"
+            on_click:
+              - script.execute: set_heat_mode
+        - button:
+            id: btn_cool
+            styles: mode_btn
+            x: 175
+            y: 50
+            width: 130
+            height: 60
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "COOL"
+            on_click:
+              - script.execute: set_cool_mode
+        - button:
+            id: btn_aux
+            styles: mode_btn
+            x: 330
+            y: 50
+            width: 130
+            height: 60
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "AUX HEAT"
+            on_click:
+              - script.execute: set_aux_heat_mode
+        - button:
+            id: btn_fan
+            styles: mode_btn
+            x: 20
+            y: 125
+            width: 130
+            height: 60
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "FAN"
+            on_click:
+              - script.execute: set_fan_mode
+        - button:
+            id: btn_off
+            x: 175
+            y: 125
+            width: 130
+            height: 60
+            bg_color: 0x660000
+            border_color: 0xFF0000
+            border_width: 2
+            radius: 6
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "OFF"
+            on_click:
+              - script.execute: set_off_mode
 
-# STARTUP INITIALIZATION
-on_boot:
-  priority: 600
-  then:
-    - logger.log: "DIY Thermostat initializing..."
-    - script.execute: set_off_mode
-    - logger.log: "DIY Thermostat ready. Waiting for input..."
+        # Reversing valve O/B setting
+        - button:
+            id: btn_ob
+            styles: mode_btn
+            x: 330
+            y: 125
+            width: 130
+            height: 60
+            widgets:
+              - label:
+                  id: lbl_ob
+                  align: CENTER
+                  text_align: CENTER
+                  text: "O/B: O"
+            on_click:
+              - script.execute: toggle_ob
+
+        # Status: mode and which terminals are energized
+        - label:
+            id: lbl_mode
+            x: 20
+            y: 205
+            text: "Mode: OFF"
+            text_font: montserrat_20
+            text_color: 0xFFFF00
+        - label:
+            id: lbl_outputs
+            x: 20
+            y: 240
+            text: "O/B: off   Y: off   G: off   W2: off"
+            text_color: 0xFFFFFF
+        - label:
+            x: 20
+            y: 285
+            text: "Bench test only - not connected to HVAC"
+            text_color: 0xFF6060
+
+# ---------------------------------------------------------------------------
+# Refresh the countdown on screen while the compressor is waiting
+# ---------------------------------------------------------------------------
+interval:
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            lambda: "return id(compressor_waiting);"
+          then:
+            - script.execute: report_state
+
+# ---------------------------------------------------------------------------
+# Compressor control. Mode scripts never switch Y directly.
+# ---------------------------------------------------------------------------
+script:
+  # Turn Y off and start the minimum off-time clock
+  - id: compressor_stop
+    then:
+      - script.stop: compressor_start
+      - lambda: |-
+          if (id(out_y).state) id(compressor_off_since) = millis();
+          id(compressor_waiting) = false;
+      - switch.turn_off: out_y
+
+  # Turn Y on, waiting out the minimum off-time first if needed
+  - id: compressor_start
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return !id(out_y).state &&
+                     (millis() - id(compressor_off_since)) < ${compressor_min_off_s} * 1000UL;
+          then:
+            - lambda: |-
+                id(compressor_waiting) = true;
+                uint32_t left = ${compressor_min_off_s} * 1000UL - (millis() - id(compressor_off_since));
+                ESP_LOGW("hvac", "Compressor start delayed %u s (minimum off-time)", (unsigned) (left / 1000));
+            - script.execute: report_state
+            - delay: !lambda |-
+                uint32_t elapsed = millis() - id(compressor_off_since);
+                uint32_t min_off = ${compressor_min_off_s} * 1000UL;
+                return elapsed >= min_off ? 0 : min_off - elapsed;
+      - lambda: "id(compressor_waiting) = false;"
+      # Final interlock check: only start in HEAT or COOL, and never with W2 on
+      - if:
+          condition:
+            lambda: "return (id(current_mode) == 1 || id(current_mode) == 2) && !id(out_w2).state;"
+          then:
+            - switch.turn_on: out_y
+          else:
+            - logger.log:
+                level: WARN
+                format: "Compressor start cancelled by interlock"
+      - script.execute: report_state
+
+  # Set the reversing valve for heat (true) or cool (false).
+  # If it has to move while the compressor runs, the compressor stops first.
+  - id: set_reversing_valve
+    parameters:
+      heating: bool
+    then:
+      - lambda: |-
+          bool energize = heating ? id(ob_energize_on_heat) : !id(ob_energize_on_heat);
+          if (id(out_ob).state != energize) {
+            if (id(out_y).state || id(compressor_waiting)) {
+              ESP_LOGI("hvac", "Reversing valve change: stopping compressor first");
+              id(compressor_stop).execute();
+            }
+            if (energize) id(out_ob).turn_on(); else id(out_ob).turn_off();
+          }
+
+  # ---------------------------------------------------------------------------
+  # Mode scripts: each one sets every output, so nothing is left over from
+  # the previous mode.
+  # ---------------------------------------------------------------------------
+  - id: set_heat_mode
+    then:
+      - switch.turn_off: out_w2
+      - lambda: |-
+          id(current_mode) = 1;
+          id(mode_name) = "HEAT (heat pump)";
+      - script.execute:
+          id: set_reversing_valve
+          heating: true
+      - switch.turn_on: out_g
+      - script.execute: compressor_start
+
+  - id: set_cool_mode
+    then:
+      - switch.turn_off: out_w2
+      - lambda: |-
+          id(current_mode) = 2;
+          id(mode_name) = "COOL";
+      - script.execute:
+          id: set_reversing_valve
+          heating: false
+      - switch.turn_on: out_g
+      - script.execute: compressor_start
+
+  - id: set_aux_heat_mode
+    then:
+      # Propane furnace only: heat pump off, furnace controls its own blower
+      - lambda: |-
+          id(current_mode) = 3;
+          id(mode_name) = "AUX HEAT (propane)";
+      - script.execute: compressor_stop
+      - switch.turn_off: out_ob
+      - switch.turn_off: out_g
+      - switch.turn_on: out_w2
+      - script.execute: report_state
+
+  - id: set_fan_mode
+    then:
+      - lambda: |-
+          id(current_mode) = 4;
+          id(mode_name) = "FAN";
+      - script.execute: compressor_stop
+      - switch.turn_off: out_w2
+      - switch.turn_off: out_ob
+      - switch.turn_on: out_g
+      - script.execute: report_state
+
+  - id: set_off_mode
+    then:
+      - lambda: |-
+          id(current_mode) = 0;
+          id(mode_name) = "OFF";
+      - script.execute: compressor_stop
+      - switch.turn_off: out_w2
+      - switch.turn_off: out_g
+      - switch.turn_off: out_ob
+      - script.execute: report_state
+
+  # Switch reversing valve wiring between O (energize in cool) and B (energize in heat)
+  - id: toggle_ob
+    then:
+      - lambda: "id(ob_energize_on_heat) = !id(ob_energize_on_heat);"
+      - logger.log:
+          format: "Reversing valve wiring set to %s"
+          args: ['id(ob_energize_on_heat) ? "B (energized in HEAT)" : "O (energized in COOL)"']
+      - script.execute: update_ob_label
+      # Re-apply HEAT or COOL so the valve output follows the new setting
+      - if:
+          condition:
+            lambda: "return id(current_mode) == 1;"
+          then:
+            - script.execute: set_heat_mode
+      - if:
+          condition:
+            lambda: "return id(current_mode) == 2;"
+          then:
+            - script.execute: set_cool_mode
+
+  - id: update_ob_label
+    then:
+      - lvgl.label.update:
+          id: lbl_ob
+          text: !lambda 'return id(ob_energize_on_heat) ? std::string("O/B: B") : std::string("O/B: O");'
+
+  - id: report_state
+    mode: queued
+    then:
+      - lambda: |-
+          std::string y = id(out_y).state ? "ON" : "off";
+          if (id(compressor_waiting)) {
+            uint32_t elapsed = millis() - id(compressor_off_since);
+            uint32_t min_off = ${compressor_min_off_s} * 1000UL;
+            uint32_t left = elapsed >= min_off ? 0 : (min_off - elapsed) / 1000;
+            char buf[24];
+            snprintf(buf, sizeof(buf), "wait %u:%02u", (unsigned) (left / 60), (unsigned) (left % 60));
+            y = buf;
+          }
+          auto st = [](switch_::Switch *o) { return o->state ? std::string("ON") : std::string("off"); };
+          std::string outputs = "O/B: " + st(id(out_ob)) + "   Y: " + y +
+                                "   G: " + st(id(out_g)) + "   W2: " + st(id(out_w2));
+          if (!id(compressor_waiting))
+            ESP_LOGI("hvac", "%s | %s", id(mode_name).c_str(), outputs.c_str());
+          if (id(mode_text).state != id(mode_name))
+            id(mode_text).publish_state(id(mode_name));
+          lv_label_set_text(id(lbl_mode), ("Mode: " + id(mode_name)).c_str());
+          lv_label_set_text(id(lbl_outputs), outputs.c_str());

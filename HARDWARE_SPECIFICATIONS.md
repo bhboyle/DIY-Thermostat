@@ -1,257 +1,226 @@
 # DIY Thermostat - Hardware Specifications
 
+This is the single reference for pin assignments, wiring and parts. Other documents link here instead of repeating it.
+
 ## System Overview
-- **Control Board**: ESP32-S3-Touch-LCD-3.5 (Waveshare)
-- **Display**: 3.5" LCD Touch Screen (480x320)
-- **Furnace**: Lennox with York Heat Pump + Propane Aux Heat
-- **Switching**: 5x SSRs (Solid State Relays)
-- **Sensors**: BME280 (Temperature, Humidity, Pressure)
-- **Power**: LM2596HSV-5.0 buck converter (5V)
-- **Protection**: SMBJ43CA on all SSR outputs
+
+| Item | Part |
+|------|------|
+| Controller | Waveshare ESP32-S3-Touch-LCD-3.5 (display, touch and I/O on one board) |
+| HVAC equipment | Lennox furnace (propane) with York heat pump: a "dual fuel" system |
+| Switching | Panasonic PhotoMOS solid-state relays (AQV252G, AQW212EH) |
+| Room sensor | BME280 (temperature, humidity, pressure) on I2C |
+| Power | 24 VAC from the furnace transformer → bridge rectifier → LM2596HVS-5.0 buck converter (5 V) |
+| Surge protection | SMBJ43CA bidirectional TVS diode across each relay output |
 
 ---
 
-## Component Datasheets & Specifications
+## How a Heat Pump Thermostat Works
 
-### 1. ESP32-S3-Touch-LCD-3.5 (Waveshare)
-- **MCU**: ESP32-S3 Dual-Core 240MHz
-- **Flash**: 16MB
-- **PSRAM**: 8MB
-- **GPIO Pins**: 45 total
-- **Display Interface**: SPI
-- **Touch Interface**: I2C (FT6236/FT6336U)
-- **Camera**: Optional (not used in this project)
-- **USB**: USB-C for programming/power
+A thermostat does not switch heavy loads. It connects the furnace's 24 VAC **R** wire to individual control wires; the furnace and outdoor unit then switch their own motors and contactors. Each control wire is a relay or contactor coil drawing well under 1 A.
 
-### 2. Solid State Relays (SSRs)
+| Terminal | Name | What it does |
+|----------|------|--------------|
+| **R** | 24 VAC hot | Supply from the furnace transformer. Common side of every relay output. |
+| **C** | 24 VAC common | Return side of the transformer. Needed to power the thermostat. |
+| **Y** | Compressor call | Starts the heat pump compressor (outdoor unit). Used in both heating and cooling. |
+| **O/B** | Reversing valve | Selects heat or cool for the heat pump. **O** = energized in cooling (Lennox, York, Carrier, Trane and most brands). **B** = energized in heating (Rheem/Ruud and some others). |
+| **G** | Fan | Runs the indoor blower. |
+| **W2 / E** | Auxiliary heat | Calls the propane furnace. |
 
-#### AQW212EH (Low Current)
-- **Input**: 3-32VDC
-- **Output**: 0.6-8A AC/DC
-- **Datasheet**: [Link to datasheet]
-- **Use Case**: Auxiliary heating control
-- **Quantity**: 1-2 units
+**O versus B is a setting, not a separate output.** There is one reversing valve wire, and the firmware has an O/B toggle in case it turns out to be wired the other way. York heat pumps normally use **O**. Confirm on the outdoor unit's terminal board before connecting anything.
 
-#### AQV252G (High Current)
-- **Input**: 3-32VDC
-- **Output**: 25A max AC (heat pump compressor)
-- **Datasheet**: [Link to datasheet]
-- **Use Case**: Heat pump and high-current loads
-- **Quantity**: 2-3 units
-
-### 3. SMBJ43CA Transil Protection
-- **Peak Power**: 1500W
-- **Bidirectional Protection**
-- **Used**: One per SSR output for inductive load protection
-
-### 4. BME280 Sensor
-- **Interface**: I2C or SPI
-- **Measurements**: Temperature, Humidity, Pressure
-- **I2C Address**: 0x76 or 0x77 (selectable)
-- **Accuracy**: ±1°C temperature, ±3% humidity
-
-### 5. LM2596HSV-5.0 Buck Converter
-- **Input**: 7-40V
-- **Output**: Fixed 5V
-- **Max Current**: 3A
-- **Features**: Adjustable version available, thermal protection
+**Dual-fuel interlock:** the compressor (Y) and the propane furnace (W2) must never run at the same time. Running the furnace with the heat pump on puts the heat pump coil downstream of the furnace and causes very high refrigerant pressure.
 
 ---
 
-## ESP32-S3-Touch-LCD-3.5 Pin Assignments
+## ESP32-S3-Touch-LCD-3.5 Board
 
-### Reserved Pins (DO NOT USE)
-| Function | GPIO | Notes |
-|----------|------|-------|
-| LCD Clock (SCK) | 5 | Display SPI |
-| LCD MOSI | 1 | Display SPI |
-| LCD MISO | 2 | Display SPI |
-| LCD DC/RS | 3 | Display SPI |
-| LCD Backlight | 6 | PWM backlight control |
-| Touch I2C SDA | 8 | I2C for touch controller |
-| Touch I2C SCL | 7 | I2C for touch controller |
-| Camera XCLK | 38 | Not used |
-| Camera PCLK | 41 | Not used |
-| Camera VSYNC | 17 | Not used |
-| Camera HREF | 18 | Not used |
-| Camera D0-D7 | 45,47,48,46,42,40,39,21 | Not used |
-| BOOT Button | 0 | Boot/reset control |
+Source: Waveshare's ESP32-S3-Touch-LCD-3.5 schematic and demo code.
 
-### Available Pins for SSR Control (Safe to Use)
-| GPIO | Function | Notes |
-|------|----------|-------|
-| **4** | SSR #1 - Heat Pump | 3.3V output (use voltage divider if needed) |
-| **9** | SSR #2 - Auxiliary Heat | 3.3V output |
-| **10** | SSR #3 - Furnace Fan | 3.3V output |
-| **11** | SSR #4 - Cooling | 3.3V output |
-| **12** | SSR #5 - System Enable | 3.3V output |
-| **13** | Spare | Available |
-| **14** | Spare | Available |
-| **15** | Spare | Available |
-| **16** | Spare | Available |
-| **19** | Spare | Available |
-| **20** | Spare | Available |
-| **22** | Spare | Available |
-| **23** | Spare | Available |
-| **24** | Spare | Available |
-| **25** | Spare | Available |
-| **26-37** | Spare | Available |
-| **43** | Spare | Available |
-| **44** | Spare | Available |
+| Item | Detail |
+|------|--------|
+| MCU | ESP32-S3R8, dual-core 240 MHz, Wi-Fi + BLE |
+| Flash | 16 MB (W25Q128) |
+| PSRAM | 8 MB **octal** (this uses GPIO33-37) |
+| Display | 3.5" 320 × 480 IPS, **ST7796** controller, SPI |
+| Touch | **FT6336** capacitive, I2C address 0x38 |
+| I/O expander | TCA9554 at 0x20: LCD reset, touch interrupt, SD chip-select, and others |
+| Other on-board I2C | AXP2101 power manager (0x34), PCF85063 RTC (0x51), QMI8658 IMU (0x6B), ES8311 audio codec (0x18) |
+| Power input | USB-C, or 5 V into the header **VBUS** pin (J8 pin 2); 3.7 V Li-ion battery connector |
+
+### GPIOs already used on the board (do not use)
+
+| GPIO | Used by |
+|------|---------|
+| 0 | BOOT button / strapping pin (also on header) |
+| 1, 2, 3, 5 | LCD SPI: MOSI, MISO, DC, SCLK |
+| 4 | LCD (QSPI data 3), not on header |
+| 6 | LCD backlight |
+| 7, 8 | Shared I2C bus: SCL, SDA (touch, RTC, IMU, power manager, codec, expander) |
+| 9, 10, 11 | microSD card (also on header as MISO/MOSI/SCLK) |
+| 12, 13, 14, 15, 16 | ES8311 audio codec (I2S) |
+| 19, 20 | USB D− / D+ |
+| 26-32 | SPI flash (internal) |
+| 33-37 | Octal PSRAM (internal) |
+| 43, 44 | UART0 TX/RX (on header, used for serial logging) |
+| 45, 46 | Strapping pins: avoid |
+
+GPIOs 22-25 do not exist on the ESP32-S3.
+
+### Header J8 (2 × 16, 2.54 mm)
+
+| Pin | Signal | Pin | Signal |
+|-----|--------|-----|--------|
+| 1 | VBAT | 2 | **VBUS (5 V in)** |
+| 3 | GND | 4 | GND |
+| 5 | **IO21 → G (fan)** | 6 | USB_N |
+| 7 | **IO38 → W2 (aux heat)** | 8 | USB_P |
+| 9 | **IO39 (spare)** | 10 | ESP_SCLK (IO11) |
+| 11 | IO40 | 12 | ESP_MOSI (IO10) |
+| 13 | IO41 | 14 | ESP_MISO (IO9) |
+| 15 | IO42 | 16 | **IO17 → O/B (reversing valve)** |
+| 17 | IO45 (strapping) | 18 | **IO18 → Y (compressor)** |
+| 19 | IO46 (strapping) | 20 | IO0 (BOOT) |
+| 21 | IO47 | 22 | ESP_EN |
+| 23 | ESP_TXD (IO43) | 24 | PWRON |
+| 25 | ESP_RXD (IO44) | 26 | **ESP_SCL (IO7) → BME280** |
+| 27 | GND | 28 | **ESP_SDA (IO8) → BME280** |
+| 29 | GND | 30 | GND |
+| 31 | VCC3V3 | 32 | VCC3V3 |
+
+IO17, 18, 21 and 38-48 are shared with the camera connector. **Leave the camera connector empty.**
 
 ---
 
-## HVAC Control Requirements - 5 SSR Outputs
+## Pin Assignments
 
-### System Overview
-Your Lennox furnace with York heat pump requires the following control signals:
+| GPIO | Header pin | Terminal | Function | Relay |
+|------|-----------|----------|----------|-------|
+| 17 | J8-16 | **O/B** | Reversing valve (heat/cool select, O/B setting in firmware) | AQW212EH ch 1 |
+| 18 | J8-18 | **Y** | Compressor call | AQV252G |
+| 21 | J8-5 | **G** | Indoor blower | AQW212EH ch 2 |
+| 38 | J8-7 | **W2** | Auxiliary heat (propane furnace) | AQV252G |
+| 39 | J8-9 | n/a | Spare / reserved (e.g. second-stage compressor or humidifier) | n/a |
+| 40, 41, 42, 47, 48 | J8 | n/a | Further spares | n/a |
 
-| SSR # | Function | Purpose | Input Voltage | Relay Type |
-|-------|----------|---------|---------------|------------|
-| 1 | **Heat Pump** | York heat pump compressor | 24-28V AC | AQV252G (25A) |
-| 2 | **Auxiliary Heat** | Propane ignition/heating (aux) | 24-28V AC | AQW212EH or AQV252G |
-| 3 | **Furnace Fan** | Blower motor control | 24V AC | AQW212EH (8A) |
-| 4 | **Cooling** | AC cooling (if present) | 24-28V AC | AQW212EH or AQV252G |
-| 5 | **System Enable** | Master switch (optional) | 24V AC | AQW212EH (8A) |
+### Output states by mode
 
-### Recommended GPIO Assignment
+"ON" means the relay is closed (R connected to that terminal).
+
+| Mode | Y | O/B (O wiring) | O/B (B wiring) | G | W2 |
+|------|---|----------------|----------------|---|----|
+| OFF | off | off | off | off | off |
+| HEAT (heat pump) | ON | off | ON | ON | off |
+| COOL | ON | ON | off | ON | off |
+| AUX HEAT (propane) | off | off | off | off | ON |
+| FAN | off | off | off | ON | off |
+
+In AUX HEAT, G stays off because a gas or propane furnace runs its own blower, with a delay, once the heat exchanger is warm. Turning on G at the same time would blow cold air first.
+
+---
+
+## Relays (Panasonic PhotoMOS)
+
+PhotoMOS relays are optically isolated MOSFET switches. The input is an **LED**, not a logic input with a voltage range. It needs a series resistor to set the current. The output switches AC or DC.
+
+Check every value below against the Panasonic datasheet for the exact part suffix you bought.
+
+| | AQV252G | AQW212EH |
+|---|---------|----------|
+| Channels | 1 (1 Form A) | 2 (2 Form A) |
+| Load voltage | 60 V peak (AC/DC) | 60 V peak (AC/DC) |
+| Load current | about 2.5 A | about 0.5 A per channel |
+| Input | LED, about 1.3 V forward | LED, about 1.3 V forward |
+| Suggested use | Y (compressor contactor), W2 | O/B and G |
+
+24 VAC is 34 V peak; at a 28 VAC high line it is about 40 V peak. That is inside the 60 V rating.
+
+### Input circuit (each channel)
+
 ```
-GPIO 4  → SSR #1 (Heat Pump)        [AQV252G]
-GPIO 9  → SSR #2 (Auxiliary Heat)   [AQV252G]
-GPIO 10 → SSR #3 (Furnace Fan)      [AQW212EH]
-GPIO 11 → SSR #4 (Cooling)          [AQW212EH]
-GPIO 12 → SSR #5 (System Enable)    [AQW212EH]
-```
-
-### Why These Pins?
-- **GPIO 4-12**: Consecutive pins for easy organization
-- **No ADC conflicts**: These are safe for digital I/O
-- **No boot dependencies**: Won't interfere with ESP32-S3 boot sequence
-- **No special functions**: Not used for SPI, I2C, or other interfaces
-- **Sufficient buffer**: Distance from reserved display/touch pins
-
----
-
-## Safety Considerations
-
-### Voltage Levels
-- **ESP32-S3 GPIO Output**: 3.3V @ ~40mA max per pin
-- **SSR Input Requirement**: 3-32V DC (AQW212EH & AQV252G compatible with 3.3V)
-- **No level shifting needed** for SSR inputs with 3.3V from GPIO
-
-### Current Draw
-- Each GPIO can source/sink ~40mA
-- 5 SSRs at ~10mA each = ~50mA total (acceptable)
-- Consider voltage regulator capacity from USB/power source
-
-### Input Protection
-- 100Ω resistor + 1μF capacitor on each GPIO SSR control line (RC filter)
-- Prevents transient noise from SSR switching affecting GPIO
-
-### Output Protection
-- SMBJ43CA (TVS diode) on each SSR output terminal
-- Protects against inductive kickback when SSRs switch
-- Protects furnace/heat pump from voltage spikes
-
----
-
-## BME280 Sensor Connection
-
-### I2C Configuration (Recommended)
-```
-BME280 SDA → GPIO 8  (Touch I2C - Already available)
-BME280 SCL → GPIO 7  (Touch I2C - Already available)
-BME280 GND → GND
-BME280 VCC → 3.3V
+GPIO ──[ 330 Ω ]──► LED anode
+                    LED cathode ── GND
+GPIO ──[ 10 kΩ ]── GND        (pull-down: keeps the relay off while the ESP32 boots)
 ```
 
-**Note**: Can share I2C bus with touch controller (different addresses)
-- Touch Controller: 0x38
-- BME280: 0x76 or 0x77 (selectable via ADDR pin)
+330 Ω gives about 6 mA ((3.3 V − 1.3 V) / 330 Ω), comfortably above the relay's turn-on current and well within the GPIO limit. Do not put a capacitor on the LED input; it only slows switching.
 
-### Pull-up Resistors
-- I2C bus already has pull-ups for touch controller
-- May need 2.2kΩ-10kΩ pull-ups if issues occur
+### Output circuit (each channel)
 
----
+```
+R (24 VAC) ──┬── relay output ──┬── Y / O/B / G / W2 terminal
+             └──── SMBJ43CA ────┘
+```
 
-## Power Budget
-
-### Estimated Current Draw
-| Component | Current | Notes |
-|-----------|---------|-------|
-| ESP32-S3 (idle) | ~10mA | Active WiFi can be ~80-150mA |
-| LCD Display | ~50-100mA | Varies with brightness |
-| Touch Controller | ~5mA | I2C operation |
-| BME280 | ~1mA | Minimal draw |
-| 5x SSR Control Lines | ~50mA | Approximate |
-| **Total at 3.3V** | **~120mA** | Without SSR switching activity |
-
-### 5V Power Supply Recommendation
-- **LM2596HSV-5.0**: 3A max output
-- **Input voltage**: 7-40V (use existing 12V/24V furnace supply?)
-- **Provides**: 15W at 3A
-- **Well above requirements**: System draws <500mA at 5V = 2.5W
+The SMBJ43CA (43 V stand-off, bidirectional) sits across the relay output and absorbs the voltage spike when a coil switches off. Its clamping voltage at high surge current (about 69 V) is above the 60 V relay rating, so it handles normal coil kickback but not a large external surge. Either choose a TVS with a lower clamping voltage or add an RC snubber if that becomes a concern.
 
 ---
 
-## Breadboard Test Setup
+## Power
 
-### Phase 1: GPIO & SSR Control Verification
-1. 5x GPIO pins controlled via simple on/off commands
-2. Visual feedback LEDs on each SSR input
-3. Verify SSR input voltage with multimeter
-4. No furnace load connected yet
+The furnace supplies **24 VAC**. The buck converter needs DC.
 
-### Phase 2: Sensor Testing
-1. BME280 on I2C bus
-2. Display temperature/humidity on LCD
-3. Verify I2C communication
+```
+24 VAC (R, C) ──► bridge rectifier ──► 470 µF / 63 V capacitor ──► LM2596HVS-5.0 ──► 5 V ──► J8 pin 2 (VBUS)
+                                                                                  GND ─► J8 pin 3/4
+```
 
-### Phase 3: Integration Testing
-1. Touch interface for mode/temperature selection
-2. SSR control based on sensor readings
-3. Simple heating/cooling logic
+- Rectified 24-28 VAC is about 33-40 V DC. The **LM2596HVS** (high-voltage version) accepts up to 60 V input. The standard LM2596 is limited to 40 V and is not suitable.
+- The **C wire** must be present at the thermostat location to power it.
+- **Do not plug in USB-C to a computer while the 5 V supply is connected to VBUS.** Both feed the same VBUS net and would back-feed the computer's USB port. Disconnect the 5 V supply when flashing, or add a Schottky diode in series with the 5 V feed.
 
-### Phase 4: Home Assistant Integration
-1. WiFi connection
-2. MQTT publishing of status
-3. Home Assistant service calls for scheduling
+### Power budget (5 V)
 
----
-
-## Bill of Materials (BOM)
-
-| Qty | Component | Model | Purpose | Notes |
-|-----|-----------|-------|---------|-------|
-| 1 | ESP32-S3 Display | Waveshare ESP32-S3-Touch-LCD-3.5 | Main Controller | 3.5" LCD, 480x320 |
-| 2 | SSR (High Current) | AQV252G | Heat pump, aux heat | 25A AC output |
-| 2 | SSR (Low Current) | AQW212EH | Furnace fan, cooling | 8A AC output |
-| 1 | Temperature Sensor | BME280 | Temp/Humidity/Pressure | I2C interface |
-| 5 | TVS Diode | SMBJ43CA | Output protection | Per SSR output |
-| 1 | Buck Converter | LM2596HSV-5.0 | 5V power supply | 3A max |
-| 5 | Current Limiting Resistor | 100Ω | GPIO protection | 1/4W, 5% |
-| 5 | Filter Capacitor | 1μF | GPIO RC filter | Ceramic or film |
-| 2 | I2C Pull-up | 4.7kΩ | I2C bus | If needed |
-| Various | Breadboard, Jumpers, Wire | - | Prototyping | - |
+| Load | Typical current |
+|------|-----------------|
+| ESP32-S3 with Wi-Fi | 100-250 mA (peaks during transmit) |
+| LCD and backlight | 50-100 mA |
+| Relay LEDs (4 × 6 mA, from 3.3 V) | 24 mA |
+| BME280, touch | < 5 mA |
+| **Total** | **≈ 400 mA**, well within the LM2596's 3 A |
 
 ---
 
-## References & Links
+## BME280 Sensor
 
-- [ESP32-S3 Datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf)
-- [Waveshare ESP32-S3-Touch-LCD-3.5 Documentation](https://www.waveshare.com)
-- [AQW212EH Datasheet](https://www.aqv.com)
-- [AQV252G Datasheet](https://www.aqv.com)
-- [BME280 Datasheet](https://www.bosch-sensortec.com)
-- [SMBJ43CA Datasheet](https://www.semtech.com)
-- [LM2596 Datasheet](https://www.ti.com)
+| BME280 | Board |
+|--------|-------|
+| VCC | J8 pin 31 (3.3 V) |
+| GND | J8 pin 29 |
+| SCL | J8 pin 26 (IO7) |
+| SDA | J8 pin 28 (IO8) |
+| SDO | GND → address 0x76 (3.3 V → 0x77) |
+| CSB | 3.3 V (selects I2C; many breakout boards do this already) |
+
+The board already has I2C pull-ups. Mount the BME280 away from the board and the buck converter, with ventilation; otherwise it will read several degrees high.
 
 ---
 
-## Next Steps
-1. Verify GPIO assignments with actual board
-2. Create detailed schematic with pull-ups/protection
-3. Set up breadboard test circuit
-4. Write ESPHome YAML configuration
-5. Test GPIO control via ESPHome
+## Bill of Materials
+
+| Qty | Part | Purpose | Notes |
+|-----|------|---------|-------|
+| 1 | Waveshare ESP32-S3-Touch-LCD-3.5 | Controller and display | |
+| 2 | Panasonic AQV252G | Y and W2 outputs | |
+| 1 | Panasonic AQW212EH | O/B and G outputs | Two channels; a second unit gives spares |
+| 1 | BME280 breakout | Room temperature, humidity | I2C |
+| 4 | SMBJ43CA | TVS across each relay output | |
+| 4 | 330 Ω resistor | Relay LED current | 1/4 W |
+| 4 | 10 kΩ resistor | Pull-downs on relay inputs | |
+| 1 | Bridge rectifier, ≥ 100 V / 1 A | 24 VAC → DC | e.g. DB107 or MB6S |
+| 1 | 470 µF, 63 V electrolytic | Smoothing | |
+| 1 | LM2596HVS-5.0 module | 5 V supply | Must be the HV version |
+| 1 | Terminal block, 6 positions | R, C, Y, O/B, G, W2 | |
+| - | Breadboard, jumper wires | Prototyping | |
+
+---
+
+## Datasheets
+
+- [Waveshare ESP32-S3-Touch-LCD-3.5 wiki](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-3.5) (includes the schematic and demo code)
+- [ESP32-S3 datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf)
+- Panasonic PhotoMOS AQV252G and AQW212EH: search the part number on [industry.panasonic.com](https://industry.panasonic.com)
+- [Bosch BME280](https://www.bosch-sensortec.com/products/environmental-sensors/humidity-sensors-bme280/)
+- [TI LM2596](https://www.ti.com/product/LM2596)
+- SMBJ43CA: made by several manufacturers (e.g. Littelfuse, Vishay); use the datasheet for the brand you bought

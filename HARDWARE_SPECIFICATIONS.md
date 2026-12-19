@@ -10,6 +10,7 @@ This is the single reference for pin assignments, wiring and parts. Other docume
 | HVAC equipment | Lennox furnace (propane) with York heat pump: a "dual fuel" system |
 | Switching | Panasonic PhotoMOS solid-state relays (AQV252G, AQW212EH) |
 | Room sensor | BME280 (temperature, humidity, pressure) on I2C |
+| Proximity sensor (optional) | ST VL53L4CX time-of-flight sensor on I2C: wakes the screen when someone approaches |
 | Power | 24 VAC from the furnace transformer → bridge rectifier → LM2596HVS-5.0 buck converter (5 V) |
 | Surge protection | SMBJ43CA bidirectional TVS diode across each relay output |
 
@@ -84,8 +85,8 @@ GPIOs 22-25 do not exist on the ESP32-S3.
 | 19 | IO46 (strapping) | 20 | IO0 (BOOT) |
 | 21 | IO47 | 22 | ESP_EN |
 | 23 | ESP_TXD (IO43) | 24 | PWRON |
-| 25 | ESP_RXD (IO44) | 26 | **ESP_SCL (IO7) → BME280** |
-| 27 | GND | 28 | **ESP_SDA (IO8) → BME280** |
+| 25 | ESP_RXD (IO44) | 26 | **ESP_SCL (IO7) → BME280, VL53L4CX** |
+| 27 | GND | 28 | **ESP_SDA (IO8) → BME280, VL53L4CX** |
 | 29 | GND | 30 | GND |
 | 31 | VCC3V3 | 32 | VCC3V3 |
 
@@ -197,6 +198,26 @@ The board already has I2C pull-ups. Mount the BME280 away from the board and the
 
 ---
 
+## VL53L4CX Proximity Sensor (optional)
+
+Turns the backlight on when someone comes within about 1 m of the thermostat. Without it, the screen wakes on touch and turns off after 60 s idle.
+
+| VL53L4CX breakout | Board |
+|-------------------|-------|
+| VIN | J8 pin 32 (3.3 V) |
+| GND | J8 pin 30 |
+| SCL | J8 pin 26 (IO7), shared with the BME280 |
+| SDA | J8 pin 28 (IO8), shared with the BME280 |
+| XSHUT, GPIO1 | Leave unconnected (not used) |
+
+- **I2C address 0x29.** This doesn't clash with anything on the board. Only one VL53-series sensor can be on the bus unless each gets a separate shutdown pin.
+- **Buy the VL53L4CX, not the VL53L4CD.** ESPHome has a built-in `vl53l4cx` component but none for the VL53L4CD.
+- **Bus speed:** enabling the sensor raises the I2C bus to 400 kHz. Every device on this bus is rated for 400 kHz.
+- **Mounting:** the sensor looks straight out through a narrow cone (about 18°). In an enclosure it needs a small opening or an IR-transparent window directly over it. A cover window reflects some light back into the sensor ("crosstalk"), which can cause false close readings, so keep the window thin and as close to the sensor as possible.
+- **Firmware:** `proximity_wake.yaml`, included from the main YAML under `packages:`. The wake distance is `wake_distance_m` (default 1.0 m).
+
+---
+
 ## Bill of Materials
 
 | Qty | Part | Purpose | Notes |
@@ -205,6 +226,7 @@ The board already has I2C pull-ups. Mount the BME280 away from the board and the
 | 2 | Panasonic AQV252G | Y and W2 outputs | |
 | 1 | Panasonic AQW212EH | O/B and G outputs | Two channels; a second unit gives spares |
 | 1 | BME280 breakout | Room temperature, humidity | I2C |
+| 1 | VL53L4CX breakout (optional) | Wake screen on approach | I2C, 0x29. Not the VL53L4CD |
 | 4 | SMBJ43CA | TVS across each relay output | |
 | 4 | 330 Ω resistor | Relay LED current | 1/4 W |
 | 4 | 10 kΩ resistor | Pull-downs on relay inputs | |
@@ -221,6 +243,7 @@ The board already has I2C pull-ups. Mount the BME280 away from the board and the
 - [Waveshare ESP32-S3-Touch-LCD-3.5 wiki](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-3.5) (includes the schematic and demo code)
 - [ESP32-S3 datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf)
 - Panasonic PhotoMOS AQV252G and AQW212EH: search the part number on [industry.panasonic.com](https://industry.panasonic.com)
+- [ST VL53L4CX](https://www.st.com/en/imaging-and-photonics-solutions/vl53l4cx.html)
 - [Bosch BME280](https://www.bosch-sensortec.com/products/environmental-sensors/humidity-sensors-bme280/)
 - [TI LM2596](https://www.ti.com/product/LM2596)
 - SMBJ43CA: made by several manufacturers (e.g. Littelfuse, Vishay); use the datasheet for the brand you bought

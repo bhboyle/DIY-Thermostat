@@ -1,0 +1,49 @@
+# Optional add-on: wake the screen when someone walks up to the thermostat.
+#
+# Sensor: ST VL53L4CX time-of-flight distance sensor (I2C address 0x29).
+# Note: the VL53L4CD is a different part and ESPHome has no component for it.
+#
+# Wiring: same I2C bus as the BME280 (J8-26 SCL, J8-28 SDA, 3.3 V, GND).
+# The sensor needs a clear opening (or an IR-transparent window) facing out
+# from the wall. See HARDWARE_SPECIFICATIONS.md.
+#
+# Enabled from esphome_thermostat_test.yaml under "packages:". If the sensor
+# is not fitted, comment out both the "packages:" line and the include line.
+
+substitutions:
+  # Wake the screen when something is closer than this (metres)
+  wake_distance_m: "1.0"
+
+# The VL53L4CX transfers about 150 bytes per reading; at 400 kHz that blocks the
+# main loop for about 4 ms instead of about 19 ms at the default 100 kHz.
+# All on-board I2C devices on this board are 400 kHz capable.
+i2c:
+  frequency: 400kHz
+
+sensor:
+  - platform: vl53l4cx
+    id: approach_distance
+    name: "Approach Distance"
+    i2c_id: bus_a
+    distance_mode: medium
+    update_interval: 250ms
+    # Reported 4 times a second: kept internal so it does not flood Home
+    # Assistant. The "Someone at Thermostat" sensor below is exposed instead.
+    internal: true
+    on_value:
+      - if:
+          condition:
+            lambda: "return !std::isnan(x) && x < ${wake_distance_m};"
+          then:
+            - script.execute: wake_screen
+
+binary_sensor:
+  - platform: template
+    id: someone_near
+    name: "Someone at Thermostat"
+    device_class: occupancy
+    lambda: |-
+      float d = id(approach_distance).state;
+      return !std::isnan(d) && d < ${wake_distance_m};
+    filters:
+      - delayed_off: 5s

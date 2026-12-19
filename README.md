@@ -49,6 +49,7 @@ Safety rules in the firmware:
 | Waveshare ESP32-S3-Touch-LCD-3.5 | Controller: 3.5" 320×480 ST7796 display, FT6336 touch, ESP32-S3 with 16 MB flash and 8 MB PSRAM |
 | Panasonic AQV252G, AQW212EH | PhotoMOS solid-state relays (60 V, optically isolated) |
 | BME280 | Room temperature and humidity |
+| VL53L4CX (optional) | Proximity sensor: wakes the screen when someone walks up |
 | LM2596HVS-5.0 + bridge rectifier | 5 V supply from the furnace's 24 VAC |
 | SMBJ43CA | Surge protection on each relay output |
 
@@ -73,6 +74,7 @@ DIY-Thermostat/
 ├── HARDWARE_SPECIFICATIONS.md    Pinout, wiring, power, BOM
 ├── GETTING_STARTED.md            Flashing and bench-test checklist
 ├── esphome_thermostat_test.yaml  Phase 1 test firmware
+├── proximity_wake.yaml           Optional VL53L4CX screen-wake add-on
 ├── secrets.yaml.example          Template for secrets.yaml (which is not committed)
 ├── LICENSE                       MIT License
 ├── Images/                       Photos and screenshots
@@ -85,6 +87,7 @@ DIY-Thermostat/
 - [x] Board pinout checked against the Waveshare schematic
 - [x] Test firmware with five modes, O/B setting and interlocks
 - [x] Compressor minimum off-time and safe reversing-valve changes
+- [x] Screen timeout with touch wake, plus optional wake-on-approach (VL53L4CX)
 - [ ] Bench test passes on real hardware
 
 **Phase 2 - Thermostat control** (required before connecting to the furnace)

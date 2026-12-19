@@ -14,6 +14,7 @@ This guide takes the board from unboxing to a verified bench test of all five mo
 - [ ] 2 × AQV252G, 1 × AQW212EH
 - [ ] 4 × 330 Ω and 4 × 10 kΩ resistors
 - [ ] BME280 breakout
+- [ ] VL53L4CX breakout (optional; **not** the VL53L4CD)
 - [ ] Breadboard and jumper wires
 - [ ] For testing the outputs: a 5-24 V DC bench supply plus 4 LEDs with resistors, or a multimeter in continuity mode
 
@@ -39,6 +40,8 @@ Not needed for the bench test: the TVS diodes, rectifier and LM2596. USB-C power
    esphome config esphome_thermostat_test.yaml
    ```
    It should end with `Configuration is valid!`. A warning that GPIO3 is a strapping pin is expected; the board wires the display to it.
+
+> **No VL53L4CX yet?** In `esphome_thermostat_test.yaml`, comment out both the `packages:` line and the `proximity_wake:` line below it. Otherwise the log reports the missing sensor, although everything else still works.
 
 ## 3. First Flash (display only)
 
@@ -76,6 +79,12 @@ See the header pinout and relay circuits in [HARDWARE_SPECIFICATIONS.md](HARDWAR
 - [ ] VCC → J8-31 (3.3 V), GND → J8-29
 - [ ] SCL → J8-26, SDA → J8-28
 - [ ] SDO → GND (address 0x76)
+
+### VL53L4CX (optional)
+- [ ] VIN → J8-32 (3.3 V), GND → J8-30
+- [ ] SCL → J8-26, SDA → J8-28 (shared with the BME280)
+- [ ] XSHUT and GPIO1 left unconnected
+- [ ] Sensor facing out, with nothing within about 1 m in front of it
 
 ### Camera connector
 - [ ] Empty. Its pins are shared with the relay outputs.
@@ -131,8 +140,14 @@ Make sure the O/B button shows **O** (the default), then press each mode and con
 - [ ] Breathing on the sensor raises the humidity.
 - [ ] At boot, the I2C scan in the log lists 0x76 along with the board's own devices (0x18, 0x20, 0x34, 0x38, 0x51, 0x6B).
 
+### Screen timeout and wake
+- [ ] Leave the screen untouched for 60 s: the backlight turns off.
+- [ ] Touch the dark screen on a mode button: the screen wakes and the mode does **not** change.
+- [ ] With the VL53L4CX fitted: walk away for over 60 s, then come back. The screen wakes when you're about 1 m away and stays on while you stand there.
+- [ ] With the VL53L4CX fitted: the I2C scan in the log also lists 0x29.
+
 ### Home Assistant (optional)
-- [ ] The device is discovered in Settings → Devices & Services. It shows Temperature, Humidity, Pressure, Backlight and "HVAC Test Mode". The relay outputs are deliberately not exposed, so the interlocks cannot be bypassed.
+- [ ] The device is discovered in Settings → Devices & Services. It shows Temperature, Humidity, Pressure, Backlight, "HVAC Test Mode" and, with the VL53L4CX, "Someone at Thermostat". The relay outputs are deliberately not exposed, so the interlocks cannot be bypassed.
 
 ## 6. Troubleshooting
 
@@ -145,6 +160,8 @@ Make sure the O/B button shows **O** (the default), then press each mode and con
 | Relay never switches | Measure the GPIO: 3.3 V when ON. Then check the LED orientation and the 330 Ω resistor. |
 | Relay always on | A missing 10 kΩ pull-down, or the LED cathode is not connected to GND. |
 | BME280 missing from the I2C scan | Wiring to J8-26/28, power on 3.3 V, and the SDO level (0x76 vs 0x77). |
+| Screen won't stay on / wakes by itself | Check what the VL53L4CX sees within 1 m (a wall, shelf or reflective window). Adjust `wake_distance_m` in `proximity_wake.yaml`. |
+| VL53L4CX not found (0x29 missing) | Wiring and 3.3 V power. Make sure the part is a VL53L4**CX**. |
 | Wi-Fi won't connect | SSID and password in `secrets.yaml`; the ESP32 supports 2.4 GHz only. |
 
 ## 7. When the Bench Test Passes

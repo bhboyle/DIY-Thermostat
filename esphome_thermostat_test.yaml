@@ -30,6 +30,14 @@ substitutions:
   # Compressor minimum off-time in seconds. 300 (5 min) is the usual value.
   # Lower it only for bench testing with nothing connected, then set it back.
   compressor_min_off_s: "300"
+  # Backlight turns off after this long with no touch (and nobody near the
+  # proximity sensor, if fitted).
+  screen_timeout: 60s
+
+# Optional add-ons. If the proximity sensor is not fitted, comment out BOTH
+# lines below (ESPHome rejects an empty "packages:" block).
+packages:
+  proximity_wake: !include proximity_wake.yaml   # VL53L4CX: wake screen on approach
 
 esphome:
   name: ${device_name}
@@ -187,6 +195,10 @@ touchscreen:
   - platform: ft63x6
     id: main_touch
     display: main_display
+    # A touch on the dark screen only wakes it: LVGL is paused, so the touch
+    # never reaches a button.
+    on_release:
+      - script.execute: wake_screen
 
 # ---------------------------------------------------------------------------
 # Sensors
@@ -236,6 +248,14 @@ lvgl:
   touchscreens:
     - main_touch
   buffer_size: 25%
+  # Waking is handled by the wake_screen script so the backlight comes on too
+  resume_on_input: false
+  on_idle:
+    timeout: ${screen_timeout}
+    then:
+      - logger.log: "Screen idle - backlight off"
+      - light.turn_off: backlight
+      - lvgl.pause:
   rotation: 90
   style_definitions:
     - id: mode_btn
@@ -529,6 +549,18 @@ script:
             lambda: "return id(current_mode) == 2;"
           then:
             - script.execute: set_cool_mode
+
+  # Wake the screen (touch or proximity) and restart the idle timer
+  - id: wake_screen
+    then:
+      - lambda: "lv_display_trigger_activity(nullptr);"
+      - if:
+          condition: lvgl.is_paused
+          then:
+            - logger.log: "Screen wake"
+            - lvgl.resume:
+            - lvgl.widget.redraw:
+            - light.turn_on: backlight
 
   - id: update_ob_label
     then:

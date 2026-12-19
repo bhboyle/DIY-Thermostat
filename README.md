@@ -101,7 +101,7 @@ DIY-Thermostat/
 - [ ] Outdoor temperature for the dual-fuel changeover
 
 **Phase 4 - Permanent build**
-- [ ] Schematic and PCB (KiCad) with terminal block, rectifier and power supply
+- [ ] Schematic and PCB (KiCad) with WAGO 2060 wiring terminals, rectifier and power supply
 - [ ] 3D-printed wall enclosure with a ventilated sensor area
 
 ## Resources

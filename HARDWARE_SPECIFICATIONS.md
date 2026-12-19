@@ -233,7 +233,7 @@ Turns the backlight on when someone comes within about 1 m of the thermostat. Wi
 | 1 | Bridge rectifier, ≥ 100 V / 1 A | 24 VAC → DC | e.g. DB107 or MB6S |
 | 1 | 470 µF, 63 V electrolytic | Smoothing | |
 | 1 | LM2596HVS-5.0 module | 5 V supply | Must be the HV version |
-| 1 | Terminal block, 6 positions | R, C, Y, O/B, G, W2 | |
+| 4 | WAGO 2060-1452 | Field wiring terminals: R, C, Y, O/B, G, W2 | PCB terminal blocks |
 | - | Breadboard, jumper wires | Prototyping | |
 
 ---

@@ -2,6 +2,14 @@
 
 A complete open-source smart thermostat project for controlling a Lennox furnace with York heat pump and propane auxiliary heating. Built with ESP32-S3, ESPHome, and integrated with Home Assistant.
 
+## 🙏 Credits & Inspiration
+
+**Inspired by:** [Smart Thermostat DIY Project](https://www.youtube.com/watch?v=jybWkeViPYw&t=514s) - YouTube Tutorial
+
+**Main Developer:** Claude (AI Assistant) - Firmware design, hardware specification, and project architecture
+
+**Project Lead:** bhboyle - Hardware selection, project planning, and system integration
+
 ## Features
 
 ### Current (Phase 1 - Testing)

@@ -1,5 +1,15 @@
 # DIY Thermostat Project - ESP32-S3 with Heat Pump Control
 
+## 🙏 Credits & Inspiration
+
+**Inspired by:** [Smart Thermostat DIY Project](https://www.youtube.com/watch?v=jybWkeViPYw&t=514s) - YouTube Tutorial
+
+**Main Developer:** Claude (AI Assistant) - Firmware design, hardware specification, and project architecture
+
+**Project Lead:** bhboyle - Hardware selection, project planning, and system integration
+
+---
+
 ## Project Overview
 A Home Assistant-integrated thermostat for controlling a Lennox furnace with York heat pump and propane auxiliary heating. This project uses an ESP32-S3-Touch-LCD-3.5 for display/control and ESPHome for firmware management.
 

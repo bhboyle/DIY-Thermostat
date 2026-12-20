@@ -12,7 +12,7 @@ This is the single reference for pin assignments, wiring and parts. Other docume
 | Room sensor | BME280 (temperature, humidity, pressure) on I2C |
 | Proximity sensor (optional) | ST VL53L4CX time-of-flight sensor on I2C: wakes the screen when someone approaches |
 | Power | 24 VAC from the furnace transformer → bridge rectifier → LM2596HVS-5.0 buck converter (5 V) |
-| Surge protection | SMBJ43CA bidirectional TVS diode across each relay output |
+| Protection | 1 A very fast-acting fuse in R; SMBJ43CA bidirectional TVS diodes across the 24 VAC input and each relay output |
 
 ---
 
@@ -163,9 +163,18 @@ The SMBJ43CA (43 V stand-off, bidirectional) sits across the relay output and ab
 The furnace supplies **24 VAC**. The buck converter needs DC.
 
 ```
-24 VAC (R, C) ──► bridge rectifier ──► 470 µF / 63 V capacitor ──► LM2596HVS-5.0 ──► 5 V ──► J8 pin 2 (VBUS)
-                                                                                  GND ─► J8 pin 3/4
+R ──[ F1: 0466001.NR, 1 A ]──┬──► bridge rectifier ──► 470 µF / 63 V ──► LM2596HVS-5.0 ──► 5 V ──► J8 pin 2 (VBUS)
+                             │                                                       GND ─► J8 pin 3/4
+                         SMBJ43CA
+                             │
+C ───────────────────────────┴──►
 ```
+
+### Input protection
+- **Fuse F1: Littelfuse 0466001.NR** (1206 size, 1 A, very fast-acting, 63 V). If the board shorts, F1 opens within milliseconds, long before the furnace control board's own 3-5 A fuse reacts, so a fault in the thermostat cannot take the furnace down. 1 A rather than 0.5 A gives margin for the inrush current of the 470 µF capacitor at power-up. Confirm on the bench that it survives repeated power-ups. It is soldered in, so it must be replaced after it blows.
+- **SMBJ43CA across R and C** (after the fuse, before the rectifier) absorbs fast spikes on the 24 VAC line.
+- **The 470 µF capacitor** soaks up short spikes before they reach the LM2596.
+- **No varistor (MOV):** one sized for 24 VAC clamps at about 90 V, above the 60 V limit of the LM2596HVS and the PhotoMOS relays. The furnace transformer already isolates the circuit from mains surges.
 
 - Rectified 24-28 VAC is about 33-40 V DC. The **LM2596HVS** (high-voltage version) accepts up to 60 V input. The standard LM2596 is limited to 40 V and is not suitable.
 - The **C wire** must be present at the thermostat location to power it.
@@ -227,7 +236,8 @@ Turns the backlight on when someone comes within about 1 m of the thermostat. Wi
 | 1 | Panasonic AQW212EH | O/B and G outputs | Two channels; a second unit gives spares |
 | 1 | BME280 breakout | Room temperature, humidity | I2C |
 | 1 | VL53L4CX breakout (optional) | Wake screen on approach | I2C, 0x29. Not the VL53L4CD |
-| 4 | SMBJ43CA | TVS across each relay output | |
+| 5 | SMBJ43CA | TVS: 1 across the 24 VAC input, 1 across each relay output | |
+| 1 | Littelfuse 0466001.NR | Input fuse F1 (1 A, very fast-acting, 63 V) | 1206 SMD |
 | 4 | 330 Ω resistor | Relay LED current | 1/4 W |
 | 4 | 10 kΩ resistor | Pull-downs on relay inputs | |
 | 1 | Bridge rectifier, ≥ 100 V / 1 A | 24 VAC → DC | e.g. DB107 or MB6S |
@@ -246,4 +256,5 @@ Turns the backlight on when someone comes within about 1 m of the thermostat. Wi
 - [ST VL53L4CX](https://www.st.com/en/imaging-and-photonics-solutions/vl53l4cx.html)
 - [Bosch BME280](https://www.bosch-sensortec.com/products/environmental-sensors/humidity-sensors-bme280/)
 - [TI LM2596](https://www.ti.com/product/LM2596)
+- [Littelfuse 0466 series fuse](https://www.littelfuse.com/products/fuses/surface-mount-fuses.aspx) (0466001.NR)
 - SMBJ43CA: made by several manufacturers (e.g. Littelfuse, Vishay); use the datasheet for the brand you bought

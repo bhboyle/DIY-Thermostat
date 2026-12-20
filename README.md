@@ -51,7 +51,7 @@ Safety rules in the firmware:
 | BME280 | Room temperature and humidity |
 | VL53L4CX (optional) | Proximity sensor: wakes the screen when someone walks up |
 | LM2596HVS-5.0 + bridge rectifier | 5 V supply from the furnace's 24 VAC |
-| SMBJ43CA | Surge protection on each relay output |
+| SMBJ43CA, Littelfuse 0466001.NR | Surge protection on the input and relay outputs; 1 A input fuse |
 
 Full pinout, wiring, power design and bill of materials: **[HARDWARE_SPECIFICATIONS.md](HARDWARE_SPECIFICATIONS.md)**
 

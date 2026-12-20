@@ -2,6 +2,8 @@
 
 A Home Assistant-integrated touchscreen thermostat for a **Lennox propane furnace with a York heat pump** (a dual-fuel system), built on the Waveshare ESP32-S3-Touch-LCD-3.5 and ESPHome.
 
+I am waiting on the hardware to arrive before I start working on 3d modeling the housing or doing PCB desing. Both will start as soon aas the hardware arrives and I can test on the bench.
+
 ## Credits & Inspiration
 
 **Inspired by:** [Smart Thermostat DIY Project](https://www.youtube.com/watch?v=jybWkeViPYw&t=514s) - YouTube tutorial

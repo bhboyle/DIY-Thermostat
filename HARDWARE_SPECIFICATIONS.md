@@ -256,5 +256,5 @@ Turns the backlight on when someone comes within about 1 m of the thermostat. Wi
 - [ST VL53L4CX](https://www.st.com/en/imaging-and-photonics-solutions/vl53l4cx.html)
 - [Bosch BME280](https://www.bosch-sensortec.com/products/environmental-sensors/humidity-sensors-bme280/)
 - [TI LM2596](https://www.ti.com/product/LM2596)
-- [Littelfuse 0466 series fuse](https://www.littelfuse.com/products/fuses/surface-mount-fuses.aspx) (0466001.NR)
+- Littelfuse 0466001.NR fuse: search the part number on [littelfuse.com](https://www.littelfuse.com)
 - SMBJ43CA: made by several manufacturers (e.g. Littelfuse, Vishay); use the datasheet for the brand you bought

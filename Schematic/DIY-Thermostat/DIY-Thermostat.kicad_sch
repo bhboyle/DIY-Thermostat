@@ -7709,6 +7709,107 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "power:PWR_FLAG"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#FLG"
+				(at 0 1.905 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "PWR_FLAG"
+				(at 0 3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Special symbol for telling ERC where power comes from"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "flag power"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "PWR_FLAG_0_0"
+				(pin power_out line
+					(at 0 0 90)
+					(length 0)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_1"
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(junction
 		(at 39.37 132.08)
@@ -7795,6 +7896,18 @@
 		(uuid "8792376c-554d-4c8b-9d5c-138ddb5d922c")
 	)
 	(junction
+		(at 91.44 41.91)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a427b978-7d8f-4104-85da-516ebbc5f852")
+	)
+	(junction
+		(at 100.33 190.5)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a94d4666-0c66-406b-a743-32db7d26dd08")
+	)
+	(junction
 		(at 106.68 166.37)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -7853,6 +7966,114 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "ff6ec88b-6838-4833-808f-814134c5225b")
+	)
+	(no_connect
+		(at 90.17 154.94)
+		(uuid "0a5426aa-6c64-4028-97fb-932b637d07be")
+	)
+	(no_connect
+		(at 223.52 105.41)
+		(uuid "196411d1-8cc0-43b3-8a91-fd4ae10948d5")
+	)
+	(no_connect
+		(at 236.22 95.25)
+		(uuid "27265f04-a82f-4bc4-96f2-fa784edb0b44")
+	)
+	(no_connect
+		(at 223.52 85.09)
+		(uuid "27470ea0-ddb7-43e5-ad01-a40f7ebff5e4")
+	)
+	(no_connect
+		(at 236.22 80.01)
+		(uuid "401408a2-8c53-4ca6-b6a7-04d7f30df36b")
+	)
+	(no_connect
+		(at 30.48 46.99)
+		(uuid "4db5c5ea-8dc1-4ec0-9efc-336c1a51881c")
+	)
+	(no_connect
+		(at 223.52 90.17)
+		(uuid "50b32839-1b47-4b6b-8b8f-5e0a2edaf32f")
+	)
+	(no_connect
+		(at 223.52 95.25)
+		(uuid "543bed67-b2d1-4acc-889f-11e89497ffc9")
+	)
+	(no_connect
+		(at 50.8 190.5)
+		(uuid "661abe14-e54c-4992-a9ac-d4d80ce5397d")
+	)
+	(no_connect
+		(at 236.22 82.55)
+		(uuid "6cca7f00-15e8-4286-b81e-8dac90a26a3b")
+	)
+	(no_connect
+		(at 49.53 160.02)
+		(uuid "703a041f-25cf-416a-96de-589b5431cf3f")
+	)
+	(no_connect
+		(at 236.22 97.79)
+		(uuid "761ff4ea-854f-46f3-8b7f-6a8cc38442a2")
+	)
+	(no_connect
+		(at 236.22 87.63)
+		(uuid "85ab7b59-c787-4a0b-bd7c-fd539a179147")
+	)
+	(no_connect
+		(at 111.76 115.57)
+		(uuid "8d69a490-6e95-46d2-8a89-7884d57ad065")
+	)
+	(no_connect
+		(at 223.52 100.33)
+		(uuid "9d0e242b-d4a8-4af7-9b17-a3c0b4831142")
+	)
+	(no_connect
+		(at 30.48 49.53)
+		(uuid "a33d62b0-a658-4f66-8b79-b30494c7f099")
+	)
+	(no_connect
+		(at 223.52 102.87)
+		(uuid "a4dd3c64-b6de-4f53-90e2-0270e8922366")
+	)
+	(no_connect
+		(at 236.22 85.09)
+		(uuid "a727a2fe-3a7a-4dc4-ad5b-a8b891c85a50")
+	)
+	(no_connect
+		(at 91.44 185.42)
+		(uuid "a8e962af-ae5b-40d9-b879-25edae27c9a6")
+	)
+	(no_connect
+		(at 236.22 77.47)
+		(uuid "ba956a47-ae28-4ef5-8b8c-5f3d13b2e0f4")
+	)
+	(no_connect
+		(at 223.52 97.79)
+		(uuid "be5b08d9-74e4-4e22-b7f5-2ebae75e34d7")
+	)
+	(no_connect
+		(at 30.48 54.61)
+		(uuid "c1e27b34-1cb7-4a42-89de-598803b0678f")
+	)
+	(no_connect
+		(at 223.52 72.39)
+		(uuid "c5673745-6dba-40bd-8410-d904a3ef6f13")
+	)
+	(no_connect
+		(at 236.22 100.33)
+		(uuid "d28dbb2d-d307-411c-a0a6-d76de9bb31f5")
+	)
+	(no_connect
+		(at 223.52 87.63)
+		(uuid "e23d6893-8c33-4e6f-a5ba-44389ad805e9")
+	)
+	(no_connect
+		(at 223.52 92.71)
+		(uuid "e911a77d-ac27-4d3f-b11f-c36c87af6324")
+	)
+	(no_connect
+		(at 30.48 52.07)
+		(uuid "eb37070f-700b-4214-894e-753a16fc3edb")
 	)
 	(wire
 		(pts
@@ -8083,6 +8304,16 @@
 			(type default)
 		)
 		(uuid "2c625473-58ad-4e19-9c77-dec1909e7442")
+	)
+	(wire
+		(pts
+			(xy 100.33 190.5) (xy 91.44 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3367f485-ffe4-4c42-a24d-c561c6e06bfd")
 	)
 	(wire
 		(pts
@@ -8366,6 +8597,16 @@
 	)
 	(wire
 		(pts
+			(xy 91.44 41.91) (xy 100.33 41.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b521b2e6-ef23-426b-899b-577861e468e1")
+	)
+	(wire
+		(pts
 			(xy 83.82 119.38) (xy 87.63 119.38)
 		)
 		(stroke
@@ -8446,7 +8687,7 @@
 	)
 	(wire
 		(pts
-			(xy 87.63 41.91) (xy 100.33 41.91)
+			(xy 87.63 41.91) (xy 91.44 41.91)
 		)
 		(stroke
 			(width 0)
@@ -8596,7 +8837,7 @@
 	)
 	(wire
 		(pts
-			(xy 106.68 190.5) (xy 91.44 190.5)
+			(xy 106.68 190.5) (xy 100.33 190.5)
 		)
 		(stroke
 			(width 0)
@@ -9257,7 +9498,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Diode_SMD:D_SMB_Handsoldering"
 			(at 41.91 27.94 0)
 			(effects
 				(font
@@ -9327,7 +9568,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Diode_SMD:D_SMB_Handsoldering"
 			(at 87.63 115.57 0)
 			(effects
 				(font
@@ -9397,7 +9638,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 40.386 128.524 90)
 			(effects
 				(font
@@ -9458,14 +9699,14 @@
 			)
 		)
 		(property "Value" "2060-1452-spare"
-			(at 21.59 59.69 0)
+			(at 25.146 59.182 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Footprint" "CONN2_2060-1452/998-404_WAG"
+		(property "Footprint" "footprints:CONN2_2060-1452&slash_998-404_WAG"
 			(at 30.48 46.99 0)
 			(effects
 				(font
@@ -9543,7 +9784,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Diode_SMD:D_SMB_Handsoldering"
 			(at 106.68 185.42 0)
 			(effects
 				(font
@@ -9580,6 +9821,72 @@
 			(project "DIY-Thermostat"
 				(path "/80be4ab1-3dee-45f3-9945-63946af1583f"
 					(reference "D5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 91.44 41.91 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "379ccee4-cfcd-410a-9795-63e5303a6d76")
+		(property "Reference" "#FLG02"
+			(at 91.44 40.005 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 91.44 36.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 91.44 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 91.44 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 91.44 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "ff562a5e-8bbe-44e3-b092-6c5d0f41cc59")
+		)
+		(instances
+			(project "DIY-Thermostat"
+				(path "/80be4ab1-3dee-45f3-9945-63946af1583f"
+					(reference "#FLG02")
 					(unit 1)
 				)
 			)
@@ -9679,7 +9986,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 41.656 153.924 90)
 			(effects
 				(font
@@ -9749,7 +10056,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "CONN2_2060-1452/998-404_WAG"
+		(property "Footprint" "footprints:CONN2_2060-1452&slash_998-404_WAG"
 			(at 31.75 19.05 0)
 			(effects
 				(font
@@ -9894,7 +10201,7 @@
 				)
 			)
 		)
-		(property "Footprint" "PAN_AQV25-DIP6_PAN"
+		(property "Footprint" "footprints:PAN_AQV25-DIP6_PAN"
 			(at 49.53 149.86 0)
 			(effects
 				(font
@@ -9976,7 +10283,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 33.274 123.444 90)
 			(effects
 				(font
@@ -10047,7 +10354,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "CONN2_2060-1452/998-404_WAG"
+		(property "Footprint" "footprints:CONN2_2060-1452&slash_998-404_WAG"
 			(at 106.68 173.99 0)
 			(effects
 				(font
@@ -10125,7 +10432,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 45.466 115.824 90)
 			(effects
 				(font
@@ -10193,7 +10500,7 @@
 				)
 			)
 		)
-		(property "Footprint" "DIP8_AQW212_PAN"
+		(property "Footprint" "footprints:DIP8_AQW212_PAN"
 			(at 53.34 111.76 0)
 			(effects
 				(font
@@ -10281,7 +10588,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "footprints:PinHeader_2x16_P2.54mm_Vertical_Mirrored"
 			(at 228.6 90.17 0)
 			(effects
 				(font
@@ -10518,7 +10825,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm"
+		(property "Footprint" "footprints:L_Bourns_SRP7050WA_HandSolder"
 			(at 123.19 33.02 0)
 			(effects
 				(font
@@ -10588,7 +10895,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "CONN2_2060-1452/998-404_WAG"
+		(property "Footprint" "footprints:CONN2_2060-1452&slash_998-404_WAG"
 			(at 101.6 114.3 0)
 			(effects
 				(font
@@ -10666,7 +10973,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Diode_SMD:D_SMB_Handsoldering"
 			(at 87.63 125.73 0)
 			(effects
 				(font
@@ -10877,7 +11184,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 41.656 179.324 90)
 			(effects
 				(font
@@ -10945,7 +11252,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 34.544 174.244 90)
 			(effects
 				(font
@@ -11013,7 +11320,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 34.544 148.844 90)
 			(effects
 				(font
@@ -11122,6 +11429,72 @@
 		)
 	)
 	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 100.33 190.5 0)
+		(mirror y)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a4871533-6fcd-446a-8660-e2e01cc38e3c")
+		(property "Reference" "#FLG03"
+			(at 100.33 188.595 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 100.33 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 100.33 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 100.33 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 100.33 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "70fd0d57-d71a-4c53-9c07-21d1777d420e")
+		)
+		(instances
+			(project "DIY-Thermostat"
+				(path "/80be4ab1-3dee-45f3-9945-63946af1583f"
+					(reference "#FLG03")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:+5V")
 		(at 242.57 72.39 0)
 		(unit 1)
@@ -11213,7 +11586,7 @@
 				)
 			)
 		)
-		(property "Footprint" "PAN_AQV25-DIP6_PAN"
+		(property "Footprint" "footprints:PAN_AQV25-DIP6_PAN"
 			(at 50.8 180.34 0)
 			(effects
 				(font
@@ -11295,7 +11668,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical"
 			(at 213.36 39.37 0)
 			(effects
 				(font
@@ -11371,7 +11744,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Diode_SMD:D_SMB_Handsoldering"
 			(at 96.52 154.94 0)
 			(effects
 				(font
@@ -11545,6 +11918,72 @@
 		)
 	)
 	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 130.81 27.94 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "ca6d8f4b-e32a-4edc-a23c-bfe2259912aa")
+		(property "Reference" "#FLG01"
+			(at 130.81 26.035 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 130.81 22.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 130.81 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 130.81 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 130.81 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "53c20cbd-8255-485a-8f8c-fb474af117e5")
+		)
+		(instances
+			(project "DIY-Thermostat"
+				(path "/80be4ab1-3dee-45f3-9945-63946af1583f"
+					(reference "#FLG01")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 100.33 43.18 0)
 		(unit 1)
@@ -11636,7 +12075,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical"
 			(at 213.36 24.13 0)
 			(effects
 				(font
@@ -11778,7 +12217,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm"
 			(at 131.7752 40.64 0)
 			(effects
 				(font
@@ -11846,7 +12285,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
 			(at 36.83 23.368 90)
 			(effects
 				(font
@@ -11916,7 +12355,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:CP_Radial_D18.0mm_P7.50mm"
 			(at 73.3552 36.83 0)
 			(effects
 				(font
@@ -11984,7 +12423,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 33.274 110.744 90)
 			(effects
 				(font

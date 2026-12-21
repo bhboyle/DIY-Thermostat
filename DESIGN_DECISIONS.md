@@ -5,8 +5,8 @@ What was chosen and why, so the reasoning isn't lost. Details and part numbers l
 ## Still to decide
 
 - **Full-bridge or half-wave rectifier.** The full bridge (in the schematic) makes GND differ from C, so a USB cable to an earthed computer can short the transformer if the furnace grounds C (see "USB and ground" in HARDWARE_SPECIFICATIONS.md). A half-wave rectifier makes GND = C, as many commercial thermostats do, at the cost of about twice the input ripple (about 2.5 V, still fine). Until decided: never connect USB from an earthed computer while running on 24 VAC.
-- **Footprints for the remaining parts** (C1, C2, F1, TVS diodes, resistors, J1, J2, J7), and confirm L1's footprint matches the SRP7050WA.
-- **Header J7 orientation on the PCB.** If the Waveshare board mounts face-down, its pin 1 lands on the opposite column; mirror the footprint if needed.
+- **Paper-check J7 before ordering the PCB.** Print the layout at 1:1, hold the Waveshare board over it as it will sit (screen up, socket down) and confirm its 5V pin lands on the "5V" silkscreen label. Repeat with the real board before first power-up.
+- **Confirm C1 and C2 footprints** (18 mm / 7.5 mm pitch and 10 mm / 5.0 mm pitch) against the capacitor datasheets.
 - **Move the display driver from `ili9xxx` to `mipi_spi`.** ESPHome deprecates `ili9xxx` and will remove it in 2027.5. Do it once the board arrives, so colour inversion and rotation can be checked on the real screen.
 - **Housing and PCB layout.** On hold until the hardware arrives and has been tested on the bench.
 
@@ -64,5 +64,7 @@ What was chosen and why, so the reasoning isn't lost. Details and part numbers l
 |---|---|
 | Mixed build: 1206 passives, SMB/SMC diodes, TO-263 regulator, DIP relays | Compact board that can still be hand-soldered; relays can be socketed for bench testing. |
 | WAGO 2060-1452 terminals for field wiring | Your choice for field wiring (push-in terminals). Four 2-pole blocks give 8 positions for 6 wires. |
-| KiCad for schematic and PCB, files kept in this repo | Design files stay local and under version control. |
+| KiCad for schematic and PCB, files kept in this repo | Design files stay local and under version control. Custom symbols and footprints live in `Schematic/DIY-Thermostat/libs/`. |
+| J7: male 2 × 16 header with a mirrored footprint (`PinHeader_2x16_P2.54mm_Vertical_Mirrored`) | The Waveshare board has a female socket on its back and mounts face-down onto this PCB. Seen from above, that puts its pin 1 (BAT) in the right column, the mirror image of KiCad's standard header, and a mirror can't be fixed by rotating. Pins are numbered odd/even across each row, as on the Waveshare header. Silkscreen marks "1 BAT" and "5V". |
+| L1: custom footprint `L_Bourns_SRP7050WA_HandSolder` | No footprint exists from Bourns, SnapMagic or Ultra Librarian. Built from the datasheet's recommended layout (3.0 × 3.5 mm pads, 3.0 mm gap), with each pad extended 1 mm outward so the iron can reach the pad and the side terminal. |
 | MIT License | |

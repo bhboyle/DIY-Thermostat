@@ -292,7 +292,7 @@ Turns the backlight on when someone comes within about 1 m of the thermostat. Wi
 | 1 | Diodes Inc B360-13-F (60 V, 3 A Schottky) | D3: regulator catch diode | SMC; discrete build only |
 | 1 | Diodes Inc B360-13-F (optional) | D8: USB back-feed protection in the 5 V feed to VBUS (not in the schematic) | Lets USB be plugged in with the 24 VAC supply connected |
 | 4 | WAGO 2060-1452 | J3: R, C; J5: O/B, Y; J6: G, W1; J4: spare | PCB terminal blocks |
-| 1 | 2 × 16 header, 2.54 mm | J7: connects to the board's header J8 | Check the orientation; see the PCB notes |
+| 1 | 2 × 16 male pin header, 2.54 mm | J7: mates with the female socket J8 on the back of the Waveshare board | Uses a mirrored footprint (pin 1 in the right column seen from above); see DESIGN_DECISIONS.md |
 | - | Breadboard, jumper wires | Prototyping | |
 
 ---

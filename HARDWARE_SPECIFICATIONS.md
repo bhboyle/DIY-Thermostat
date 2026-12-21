@@ -163,18 +163,35 @@ The SMBJ43CA (43 V stand-off, bidirectional) sits across the relay output and ab
 The furnace supplies **24 VAC**. The buck converter needs DC.
 
 ```
-R ──[ F1: 0466001.NR, 1 A ]──┬──► bridge rectifier ──► 470 µF / 63 V ──► LM2596HVS-5.0 ──► 5 V ──► J8 pin 2 (VBUS)
-                             │                                                       GND ─► J8 pin 3/4
+R ──[ F1: 0466001.NR, 1 A ]──┬──► bridge rectifier ──► C_in 680 µF / 63 V ──► LM2596HVS-5.0 ──► C_out 220 µF / 16 V ──► 5 V ──► J8 pin 2 (VBUS)
+                             │                                                                          GND ─► J8 pin 3/4
                          SMBJ43CA
                              │
 C ───────────────────────────┴──►
 ```
 
 ### Input protection
-- **Fuse F1: Littelfuse 0466001.NR** (1206 size, 1 A, very fast-acting, 63 V). If the board shorts, F1 opens within milliseconds, long before the furnace control board's own 3-5 A fuse reacts, so a fault in the thermostat cannot take the furnace down. 1 A rather than 0.5 A gives margin for the inrush current of the 470 µF capacitor at power-up. Confirm on the bench that it survives repeated power-ups. It is soldered in, so it must be replaced after it blows.
+- **Fuse F1: Littelfuse 0466001.NR** (1206 size, 1 A, very fast-acting, 63 V). If the board shorts, F1 opens within milliseconds, long before the furnace control board's own 3-5 A fuse reacts, so a fault in the thermostat cannot take the furnace down. 1 A rather than 0.5 A gives margin for the inrush current of the 680 µF input capacitor at power-up. Confirm on the bench that it survives repeated power-ups. It is soldered in, so it must be replaced after it blows.
 - **SMBJ43CA across R and C** (after the fuse, before the rectifier) absorbs fast spikes on the 24 VAC line.
-- **The 470 µF capacitor** soaks up short spikes before they reach the LM2596.
+- **The 680 µF input capacitor** soaks up short spikes before they reach the LM2596.
 - **No varistor (MOV):** one sized for 24 VAC clamps at about 90 V, above the 60 V limit of the LM2596HVS and the PhotoMOS relays. The furnace transformer already isolates the circuit from mains surges.
+
+### Regulator components
+
+The values follow the typical application circuit in the LM2596 datasheet for the fixed 5 V version. If you use a ready-made LM2596HVS module, it already has these parts on board; check that its capacitors are rated for at least 63 V (some cheap "HV" modules use 35 V or 50 V parts).
+
+| Part | Value | Notes |
+|------|-------|-------|
+| C_in | 680 µF, 63 V, low-ESR electrolytic: **United Chemi-Con ELXZ630ELL681MM20S** (LXZ series) | Serves as both the rectifier's smoothing capacitor and the regulator's input capacitor. Put it right next to the LM2596's VIN and GND pins. 63 V because an unloaded 24 VAC transformer can measure 28-30 VAC, which rectifies to about 40 V peak. This part is tall; plan room for it in the housing or lay it flat. |
+| C_out | 220 µF, 16 V, low-ESR electrolytic: **United Chemi-Con EGXL160ELL221MJC5S** (GXL series; 400 mA ripple, 0.17 Ω at 100 kHz) | The regulator's control loop depends on this capacitor's ESR, so use a low-ESR electrolytic (switching-supply grade), not a ceramic or a polymer capacitor. |
+| L1 | 100 µH, saturation current ≥ 1.5 A (2 A preferred), low DC resistance | From the datasheet's 5 V inductor selection chart at 40 V maximum input and 1 A load. The larger inductance keeps ripple current low at the high input voltage, so the 220 µF output capacitor runs well within its rating. |
+| D1 | Schottky, 60 V, ≥ 3 A (e.g. SS56 or SB560) | Must withstand the full input voltage. The 1N5822/1N5824 shown in many LM2596 circuits are only 40 V/30 V parts and are not suitable here. |
+
+Ripple checks (estimates; confirm with a scope on the bench):
+- **Input:** at roughly 0.1 A drawn from the rectified supply (400 mA at 5 V, converted down), 680 µF ripples by about 0.1 A ÷ (120 Hz × 680 µF) ≈ 1.2 V. The input stays far above the 5 V output plus the regulator's dropout, so the output stays steady.
+- **Output:** with 100 µH at 40 V input and 150 kHz, inductor ripple is about 0.3 A peak-to-peak. The output capacitor sees about 0.1 A RMS (rated 400 mA), and the 5 V rail ripples by about 0.3 A × 0.17 Ω ≈ 0.05 V peak-to-peak.
+
+### Notes
 
 - Rectified 24-28 VAC is about 33-40 V DC. The **LM2596HVS** (high-voltage version) accepts up to 60 V input. The standard LM2596 is limited to 40 V and is not suitable.
 - The **C wire** must be present at the thermostat location to power it.
@@ -241,8 +258,11 @@ Turns the backlight on when someone comes within about 1 m of the thermostat. Wi
 | 4 | 330 Ω resistor | Relay LED current | 1/4 W |
 | 4 | 10 kΩ resistor | Pull-downs on relay inputs | |
 | 1 | Bridge rectifier, ≥ 100 V / 1 A | 24 VAC → DC | e.g. DB107 or MB6S |
-| 1 | 470 µF, 63 V electrolytic | Smoothing | |
-| 1 | LM2596HVS-5.0 module | 5 V supply | Must be the HV version |
+| 1 | ELXZ630ELL681MM20S (680 µF, 63 V, low-ESR) | C_in: rectifier smoothing and regulator input | United Chemi-Con LXZ; tall can |
+| 1 | EGXL160ELL221MJC5S (220 µF, 16 V, low-ESR) | C_out: regulator output | United Chemi-Con GXL |
+| 1 | LM2596HVS-5.0 | 5 V buck regulator | Must be the HV version. A module already includes C_in, C_out, L1 and D1 |
+| 1 | 100 µH inductor, ≥ 1.5 A saturation (2 A preferred) | L1: regulator inductor | Discrete build only; shielded type recommended |
+| 1 | SS56 or SB560 Schottky diode (60 V) | D1: regulator catch diode | Discrete build only |
 | 4 | WAGO 2060-1452 | Field wiring terminals: R, C, Y, O/B, G, W2 | PCB terminal blocks |
 | - | Breadboard, jumper wires | Prototyping | |
 

@@ -16,7 +16,8 @@ What was chosen and why, so the reasoning isn't lost. Details and part numbers l
 |---|---|
 | Terminals: R, C, Y, O/B, G, W1 (AUX) | Standard heat pump thermostat wiring with propane backup (dual fuel). |
 | Aux heat is called **W1 (AUX)**, not W2 | The existing ecobee has the propane furnace wire on W1. Matching the label avoids mix-ups when swapping thermostats. W2/AUX/E is only a naming convention; the wire goes to the furnace's W/W1 terminal either way. |
-| O/B is one output with an O/B toggle in firmware, defaulting to O | There is one reversing valve wire. O (energized in cooling) is the York/Lennox norm; the toggle covers B-type units without rewiring. The setting survives reboots. |
+| O/B is one output with an O/B toggle in firmware, defaulting to **B** (energized in heat) | There is one reversing valve wire. The ecobee in this house is set to B, even though most York heat pumps use O, so the default follows the working ecobee. The toggle covers the other case without rewiring, and the setting survives reboots. |
+| Connect by terminal name, not wire colour | This house's colours are non-standard: orange = Y1, blue = O/B. The full colour map is in HARDWARE_SPECIFICATIONS.md under "Existing wiring in this house". |
 | Y and W1 are never on together | Dual-fuel interlock: running the furnace with the heat pump on causes very high refrigerant pressure. Enforced in firmware, including a final check just before Y turns on. |
 | Compressor protection: 5-minute minimum off-time, and O/B changes stop the compressor first | Protects the compressor from short-cycling and the reversing valve from switching under pressure. |
 | Relay outputs are not exposed to Home Assistant | So the safety logic cannot be bypassed from outside. |

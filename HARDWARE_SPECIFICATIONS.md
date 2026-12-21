@@ -29,7 +29,22 @@ A thermostat does not switch heavy loads. It connects the furnace's 24 VAC **R**
 | **G** | Fan | Runs the indoor blower. |
 | **W1 (AUX)** | Auxiliary heat | Calls the propane furnace. Heat pump thermostats often label this W2, AUX or E; this house's ecobee has it on W1, so this design uses W1 to match the existing wire. It goes to the furnace's W/W1 terminal. |
 
-**O versus B is a setting, not a separate output.** There is one reversing valve wire, and the firmware has an O/B toggle in case it turns out to be wired the other way. York heat pumps normally use **O**. Confirm on the outdoor unit's terminal board before connecting anything.
+**O versus B is a setting, not a separate output.** There is one reversing valve wire, and the firmware has an O/B toggle to match the equipment. Most York heat pumps use **O**, but the ecobee in this house is set to **B (energized on heat)**, so the firmware defaults to **B**. If heating and cooling ever come out swapped, flip the toggle.
+
+### Existing wiring in this house (confirmed 2026-12-21)
+
+Taken from the ecobee wall plate and the furnace control board. **The colours are not the standard ones** (orange is normally O/B and blue is often C), so connect by terminal name, not by colour.
+
+| Wire colour | ecobee terminal | Furnace end | This thermostat |
+|---|---|---|---|
+| Red | Rc | R | **R** |
+| Grey | C | C | **C** |
+| Orange | Y1 | Y1 | **Y** |
+| Green | G/PEK | G | **G** |
+| White | W1 | W1 | **W1 (AUX)** |
+| Blue | OB | Spliced through to the outdoor unit (not on the furnace board) | **O/B** |
+
+Not used at the ecobee: Rh, Y2, W2, ACC. The red and grey wires' furnace terminals are assumed to be R and C; check them before install. Photograph the wiring before swapping thermostats.
 
 **Dual-fuel interlock:** the compressor (Y) and the propane furnace (W1) must never run at the same time. Running the furnace with the heat pump on puts the heat pump coil downstream of the furnace and causes very high refrigerant pressure.
 

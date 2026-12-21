@@ -80,12 +80,14 @@ ota:
 # Settings kept across reboots
 # ---------------------------------------------------------------------------
 globals:
-  # false = "O" wiring: reversing valve energized in COOLING (Lennox, York, most brands)
-  # true  = "B" wiring: reversing valve energized in HEATING (Rheem/Ruud and some others)
+  # false = "O" wiring: reversing valve energized in COOLING (most brands)
+  # true  = "B" wiring: reversing valve energized in HEATING
+  # Default is B: the ecobee this replaces is set to "energized on heat".
+  # Only used on first boot; after that the on-screen setting is remembered.
   - id: ob_energize_on_heat
     type: bool
     restore_value: true
-    initial_value: "false"
+    initial_value: "true"
 
   # Current mode: 0=OFF 1=HEAT (heat pump) 2=COOL 3=AUX HEAT (propane) 4=FAN.
   # Deliberately NOT restored: the system always starts in OFF.
@@ -371,7 +373,7 @@ lvgl:
                   id: lbl_ob
                   align: CENTER
                   text_align: CENTER
-                  text: "O/B: O"
+                  text: "O/B: B"
             on_click:
               - script.execute: toggle_ob
 

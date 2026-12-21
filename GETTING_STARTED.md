@@ -98,15 +98,15 @@ esphome logs esphome_thermostat_test.yaml
 Each change logs a line like:
 ```
 [W][hvac]: Compressor start delayed 287 s (minimum off-time)
-[I][hvac]: HEAT (heat pump) | O/B: off   Y: ON   G: ON   W1: off
+[I][hvac]: HEAT (heat pump) | O/B: ON   Y: ON   G: ON   W1: off
 ```
 
-Make sure the O/B button shows **O** (the default), then press each mode and confirm the relays match this table. In HEAT and COOL, Y shows `wait m:ss` first and turns ON when the countdown ends:
+Make sure the O/B button shows **B** (the default, matching the ecobee's "energized on heat" setting), then press each mode and confirm the relays match this table. In HEAT and COOL, Y shows `wait m:ss` first and turns ON when the countdown ends:
 
 | Press | Y | O/B | G | W1 | Screen / log |
 |-------|---|-----|---|----|--------------|
-| HEAT | ON | off | ON | off | `HEAT (heat pump)` |
-| COOL | ON | **ON** | ON | off | `COOL` |
+| HEAT | ON | **ON** | ON | off | `HEAT (heat pump)` |
+| COOL | ON | off | ON | off | `COOL` |
 | AUX HEAT | off | off | off | ON | `AUX HEAT (propane)` |
 | FAN | off | off | ON | off | `FAN` |
 | OFF | off | off | off | off | `OFF` |
@@ -118,10 +118,10 @@ Make sure the O/B button shows **O** (the default), then press each mode and con
 - [ ] OFF matches
 
 ### O/B setting
-- [ ] Press HEAT, then press O/B. The button reads **O/B: B**, the log says `B (energized in HEAT)`, and O/B turns **ON** while still in HEAT.
-- [ ] Press COOL: O/B is now **off**.
-- [ ] Reboot (press the reset button, or unplug and replug USB): the button still reads **O/B: B** and the mode is **OFF**.
-- [ ] Press O/B again to return to **O** (the expected setting for a York heat pump).
+- [ ] Press HEAT, then press O/B. The button reads **O/B: O**, the log says `O (energized in COOL)`, and O/B turns **off** while still in HEAT.
+- [ ] Press COOL: O/B is now **ON**.
+- [ ] Reboot (press the reset button, or unplug and replug USB): the button still reads **O/B: O** and the mode is **OFF**.
+- [ ] Press O/B again to return to **B**, the setting this house uses (from the ecobee: reversing valve energized on heat).
 
 ### Compressor protection
 - [ ] Right after boot, press HEAT: G and O/B switch immediately, and Y shows a countdown, then turns ON.

@@ -1,6 +1,6 @@
 (sym_lib_table
   (version 7)
-  (lib (name "2026-12-21_01-50-42")(type "KiCad")(uri "/home/bboyle/Downloads/KiCADv6/2026-12-21_01-50-42.kicad_sym")(options "")(descr ""))
-  (lib (name "2026-12-21_02-08-51")(type "KiCad")(uri "/home/bboyle/Downloads/KiCADv6/2026-12-21_02-08-51.kicad_sym")(options "")(descr ""))
-  (lib (name "2026-12-21_02-27-12")(type "KiCad")(uri "/home/bboyle/Downloads/KiCADv6/2026-12-21_02-27-12.kicad_sym")(options "")(descr ""))
+  (lib (name "2026-12-21_01-50-42")(type "KiCad")(uri "${KIPRJMOD}/libs/2026-12-21_01-50-42.kicad_sym")(options "")(descr ""))
+  (lib (name "2026-12-21_02-08-51")(type "KiCad")(uri "${KIPRJMOD}/libs/2026-12-21_02-08-51.kicad_sym")(options "")(descr ""))
+  (lib (name "2026-12-21_02-27-12")(type "KiCad")(uri "${KIPRJMOD}/libs/2026-12-21_02-27-12.kicad_sym")(options "")(descr ""))
 )

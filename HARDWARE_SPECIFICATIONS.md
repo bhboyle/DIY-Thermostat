@@ -184,8 +184,8 @@ The values follow the typical application circuit in the LM2596 datasheet for th
 |------|-------|-------|
 | C_in | 680 µF, 63 V, low-ESR electrolytic: **United Chemi-Con ELXZ630ELL681MM20S** (LXZ series) | Serves as both the rectifier's smoothing capacitor and the regulator's input capacitor. Put it right next to the LM2596's VIN and GND pins. 63 V because an unloaded 24 VAC transformer can measure 28-30 VAC, which rectifies to about 40 V peak. This part is tall; plan room for it in the housing or lay it flat. |
 | C_out | 220 µF, 16 V, low-ESR electrolytic: **United Chemi-Con EGXL160ELL221MJC5S** (GXL series; 400 mA ripple, 0.17 Ω at 100 kHz) | The regulator's control loop depends on this capacitor's ESR, so use a low-ESR electrolytic (switching-supply grade), not a ceramic or a polymer capacitor. |
-| L1 | 100 µH, saturation current ≥ 1.5 A (2 A preferred), low DC resistance | From the datasheet's 5 V inductor selection chart at 40 V maximum input and 1 A load. The larger inductance keeps ripple current low at the high input voltage, so the 220 µF output capacitor runs well within its rating. |
-| D1 | Schottky, 60 V, ≥ 3 A (e.g. SS56 or SB560) | Must withstand the full input voltage. The 1N5822/1N5824 shown in many LM2596 circuits are only 40 V/30 V parts and are not suitable here. |
+| L1 | 100 µH, saturation current ≥ 1.5 A, low DC resistance: **Bourns SRP7050WA-101M** (shielded, metal-alloy core; 2 A saturation, 0.357 Ω max) | From the datasheet's 5 V inductor selection chart at 40 V maximum input and 1 A load. The larger inductance keeps ripple current low at the high input voltage, so the 220 µF output capacitor runs well within its rating. |
+| D1 | Schottky, 60 V, ≥ 3 A: **Diodes Inc B360-13-F** (SMC) | Must withstand the full input voltage. The 1N5822/1N5824 shown in many LM2596 circuits are only 40 V/30 V parts and are not suitable here. |
 
 Ripple checks (estimates; confirm with a scope on the bench):
 - **Input:** at roughly 0.1 A drawn from the rectified supply (400 mA at 5 V, converted down), 680 µF ripples by about 0.1 A ÷ (120 Hz × 680 µF) ≈ 1.2 V. The input stays far above the 5 V output plus the regulator's dropout, so the output stays steady.
@@ -195,7 +195,7 @@ Ripple checks (estimates; confirm with a scope on the bench):
 
 - Rectified 24-28 VAC is about 33-40 V DC. The **LM2596HVS** (high-voltage version) accepts up to 60 V input. The standard LM2596 is limited to 40 V and is not suitable.
 - The **C wire** must be present at the thermostat location to power it.
-- **Do not plug in USB-C to a computer while the 5 V supply is connected to VBUS.** Both feed the same VBUS net and would back-feed the computer's USB port. Disconnect the 5 V supply when flashing, or add a Schottky diode in series with the 5 V feed.
+- **Do not plug in USB-C to a computer while the 5 V supply is connected to VBUS.** Both feed the same VBUS net and would back-feed the computer's USB port. Disconnect the 5 V supply when flashing, or add a Schottky diode (D2, B360-13-F) in series with the 5 V feed. D2 drops about 0.4 V, so VBUS sees about 4.6 V, which the board accepts.
 
 ### Power budget (5 V)
 
@@ -249,20 +249,21 @@ Turns the backlight on when someone comes within about 1 m of the thermostat. Wi
 | Qty | Part | Purpose | Notes |
 |-----|------|---------|-------|
 | 1 | Waveshare ESP32-S3-Touch-LCD-3.5 | Controller and display | |
-| 2 | Panasonic AQV252G | Y and W2 outputs | |
-| 1 | Panasonic AQW212EH | O/B and G outputs | Two channels; a second unit gives spares |
+| 2 | Panasonic AQV252G | K1, K2: Y and W2 outputs | DIP-6 through-hole; socket for bench testing |
+| 1 | Panasonic AQW212EH | K3: O/B and G outputs | DIP-8 through-hole; two channels |
 | 1 | BME280 breakout | Room temperature, humidity | I2C |
 | 1 | VL53L4CX breakout (optional) | Wake screen on approach | I2C, 0x29. Not the VL53L4CD |
-| 5 | SMBJ43CA | TVS: 1 across the 24 VAC input, 1 across each relay output | |
+| 5 | Littelfuse SMBJ43CA | TVS: 1 across the 24 VAC input, 1 across each relay output | SMB (DO-214AA) |
 | 1 | Littelfuse 0466001.NR | Input fuse F1 (1 A, very fast-acting, 63 V) | 1206 SMD |
-| 4 | 330 Ω resistor | Relay LED current | 1/4 W |
-| 4 | 10 kΩ resistor | Pull-downs on relay inputs | |
-| 1 | Bridge rectifier, ≥ 100 V / 1 A | 24 VAC → DC | e.g. DB107 or MB6S |
+| 4 | Yageo RC1206FR-07330RL (330 Ω) | Relay LED current | 1206, 1 %, 1/4 W; any equivalent is fine |
+| 4 | Yageo RC1206FR-0710KL (10 kΩ) | Pull-downs on relay inputs | 1206, 1 %; any equivalent is fine |
+| 1 | onsemi DF06S | BR1: bridge rectifier, 24 VAC → DC | 600 V, 1.5 A, 4-SDIP SMD. The Diodes Inc DF06S is 1 A with a different footprint; check the maker |
 | 1 | ELXZ630ELL681MM20S (680 µF, 63 V, low-ESR) | C_in: rectifier smoothing and regulator input | United Chemi-Con LXZ; tall can |
 | 1 | EGXL160ELL221MJC5S (220 µF, 16 V, low-ESR) | C_out: regulator output | United Chemi-Con GXL |
-| 1 | LM2596HVS-5.0 | 5 V buck regulator | Must be the HV version. A module already includes C_in, C_out, L1 and D1 |
-| 1 | 100 µH inductor, ≥ 1.5 A saturation (2 A preferred) | L1: regulator inductor | Discrete build only; shielded type recommended |
-| 1 | SS56 or SB560 Schottky diode (60 V) | D1: regulator catch diode | Discrete build only |
+| 1 | UMW LM2596HVS-5.0 | U1: 5 V buck regulator | TO-263-5. Must be the HV version (TI makes only the 40 V LM2596). A module already includes C_in, C_out, L1 and D1 |
+| 1 | Bourns SRP7050WA-101M (100 µH) | L1: regulator inductor | Shielded, 2 A saturation, 0.357 Ω max; discrete build only |
+| 1 | Diodes Inc B360-13-F (60 V, 3 A Schottky) | D1: regulator catch diode | SMC; discrete build only |
+| 1 | Diodes Inc B360-13-F (optional) | D2: USB back-feed protection in the 5 V feed to VBUS | Lets USB be plugged in with the 24 VAC supply connected |
 | 4 | WAGO 2060-1452 | Field wiring terminals: R, C, Y, O/B, G, W2 | PCB terminal blocks |
 | - | Breadboard, jumper wires | Prototyping | |
 

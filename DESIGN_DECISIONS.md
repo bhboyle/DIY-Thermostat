@@ -4,7 +4,6 @@ What was chosen and why, so the reasoning isn't lost. Details and part numbers l
 
 ## Still to decide
 
-- **Full-bridge or half-wave rectifier.** The full bridge (in the schematic) makes GND differ from C, so a USB cable to an earthed computer can short the transformer if the furnace grounds C (see "USB and ground" in HARDWARE_SPECIFICATIONS.md). A half-wave rectifier makes GND = C, as many commercial thermostats do, at the cost of about twice the input ripple (about 2.5 V, still fine). Until decided: never connect USB from an earthed computer while running on 24 VAC.
 - **Paper-check J7 before ordering the PCB.** Print the layout at 1:1, hold the Waveshare board over it as it will sit (screen up, socket down) and confirm its 5V pin lands on the "5V" silkscreen label. Repeat with the real board before first power-up.
 - **Confirm C1 and C2 footprints** (18 mm / 7.5 mm pitch and 10 mm / 5.0 mm pitch) against the capacitor datasheets.
 - **Move the display driver from `ili9xxx` to `mipi_spi`.** ESPHome deprecates `ili9xxx` and will remove it in 2027.5. Do it once the board arrives, so colour inversion and rotation can be checked on the real screen.
@@ -51,6 +50,7 @@ What was chosen and why, so the reasoning isn't lost. Details and part numbers l
 | Decision | Why |
 |---|---|
 | 24 VAC → bridge → LM2596**HVS**-5.0 → 5 V into header VBUS | Rectified 24 VAC reaches about 40 V; the standard LM2596 is limited to 40 V, the HV version to about 57-60 V. |
+| Full-bridge rectifier (D1, DF06S), not half-wave | Lower ripple, and the board is only updated over OTA once installed, so USB is never connected on the wall. Because GND is not C, never connect USB from an earthed computer while the board runs on 24 VAC from a furnace (or bench transformer) with a grounded secondary; see "USB and ground" in HARDWARE_SPECIFICATIONS.md. |
 | Discrete regulator on the PCB, not a module | Full control of part ratings. Values from the LM2596 datasheet. |
 | C1 680 µF / 63 V (ELXZ630ELL681MM20S) | Datasheet value. Doubles as the rectifier smoothing capacitor. 63 V because an unloaded transformer can push the input to about 40 V. It's tall; the housing will allow for it. |
 | C2 220 µF / 16 V low-ESR electrolytic (EGXL160ELL221MJC5S) | Datasheet value. The regulator needs some ESR to stay stable, so not ceramic or polymer. 400 mA ripple rating, 0.17 Ω. |

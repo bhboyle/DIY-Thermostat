@@ -64,11 +64,11 @@ Flash before wiring anything, so any display or touch problem is not confused wi
 See the header pinout and relay circuits in [HARDWARE_SPECIFICATIONS.md](HARDWARE_SPECIFICATIONS.md). **Unplug USB while wiring.**
 
 ### Relay inputs
-- [ ] J8-16 (IO17) → 330 Ω → AQW212EH ch 1 LED: **O/B**
-- [ ] J8-18 (IO18) → 330 Ω → AQV252G #1 LED: **Y**
-- [ ] J8-5 (IO21) → 330 Ω → AQW212EH ch 2 LED: **G**
-- [ ] J8-7 (IO38) → 330 Ω → AQV252G #2 LED: **W1**
-- [ ] 10 kΩ from each of those four GPIOs to GND
+- [ ] J8-16 (IO17) → 330 Ω → AQV252G #2 (U5) LED: **O/B**
+- [ ] J8-18 (IO18) → 330 Ω → AQV252G #1 (U4) LED: **Y**
+- [ ] J8-5 (IO21) → 330 Ω → AQW212EH (U3) ch 1 LED: **G**
+- [ ] J8-7 (IO38) → 330 Ω → AQW212EH (U3) ch 2 LED: **W1**
+- [ ] 10 kΩ from each LED anode (the relay side of the 330 Ω) to GND
 - [ ] All LED cathodes to GND (J8-3 or J8-4)
 
 ### Relay outputs (test load)

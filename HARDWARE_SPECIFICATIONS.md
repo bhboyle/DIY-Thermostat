@@ -98,14 +98,16 @@ GPIOs 22-25 do not exist on the ESP32-S3.
 | 15 | IO42 | 16 | **IO17 → O/B (reversing valve)** |
 | 17 | IO45 (strapping) | 18 | **IO18 → Y (compressor)** |
 | 19 | IO46 (strapping) | 20 | IO0 (BOOT) |
-| 21 | IO47 | 22 | ESP_EN |
-| 23 | ESP_TXD (IO43) | 24 | PWRON |
-| 25 | ESP_RXD (IO44) | 26 | **ESP_SCL (IO7) → BME280, VL53L4CX** |
-| 27 | GND | 28 | **ESP_SDA (IO8) → BME280, VL53L4CX** |
+| 21 | IO47 | 22 | ESP_EN (RST) |
+| 23 | IO48 | 24 | PWRON |
+| 25 | ESP_TXD (IO43) | 26 | **ESP_SCL (IO7) → BME280, VL53L4CX** |
+| 27 | ESP_RXD (IO44) | 28 | **ESP_SDA (IO8) → BME280, VL53L4CX** |
 | 29 | GND | 30 | GND |
 | 31 | VCC3V3 | 32 | VCC3V3 |
 
 IO17, 18, 21 and 38-48 are shared with the camera connector. **Leave the camera connector empty.**
+
+Source: Waveshare's header pinout image, saved as `Images/ESP32-S3-Touch-LCD-3.5-HEADER.PINOUT.jpg` (identical for the 3.5 and 3.5B boards). The image labels pins 10, 12 and 14 as plain GPIO 11, 10 and 9, but on this board they also connect to the SD card slot, so leave them unused.
 
 ---
 
@@ -113,10 +115,10 @@ IO17, 18, 21 and 38-48 are shared with the camera connector. **Leave the camera 
 
 | GPIO | Header pin | Terminal | Function | Relay |
 |------|-----------|----------|----------|-------|
-| 17 | J8-16 | **O/B** | Reversing valve (heat/cool select, O/B setting in firmware) | AQW212EH ch 1 |
-| 18 | J8-18 | **Y** | Compressor call | AQV252G |
-| 21 | J8-5 | **G** | Indoor blower | AQW212EH ch 2 |
-| 38 | J8-7 | **W1 (AUX)** | Auxiliary heat (propane furnace) | AQV252G |
+| 17 | J8-16 | **O/B** | Reversing valve (heat/cool select, O/B setting in firmware) | U5: AQV252G |
+| 18 | J8-18 | **Y** | Compressor call | U4: AQV252G |
+| 21 | J8-5 | **G** | Indoor blower | U3: AQW212EH ch 1 |
+| 38 | J8-7 | **W1 (AUX)** | Auxiliary heat (propane furnace) | U3: AQW212EH ch 2 |
 | 39 | J8-9 | n/a | Spare / reserved (e.g. second-stage compressor or humidifier) | n/a |
 | 40, 41, 42, 47, 48 | J8 | n/a | Further spares | n/a |
 
@@ -148,17 +150,21 @@ Check every value below against the Panasonic datasheet for the exact part suffi
 | Load voltage | 60 V peak (AC/DC) | 60 V peak (AC/DC) |
 | Load current | about 2.5 A | about 0.5 A per channel |
 | Input | LED, about 1.3 V forward | LED, about 1.3 V forward |
-| Suggested use | Y (compressor contactor), W1 | O/B and G |
+| Used for | Y (U4) and O/B (U5): the outdoor unit's contactor and reversing valve coils, which draw a few hundred mA plus a larger inrush | G and W1 (U3): inputs on the furnace control board, well under 0.1 A |
 
 24 VAC is 34 V peak; at a 28 VAC high line it is about 40 V peak. That is inside the 60 V rating.
 
 ### Input circuit (each channel)
 
 ```
-GPIO ──[ 330 Ω ]──► LED anode
-                    LED cathode ── GND
-GPIO ──[ 10 kΩ ]── GND        (pull-down: keeps the relay off while the ESP32 boots)
+GPIO ──[ 330 Ω ]──┬──► LED anode
+                  │    LED cathode ── GND
+                [10 kΩ]
+                  │
+                 GND          (pull-down: keeps the relay off while the ESP32 boots)
 ```
+
+The pull-down sits on the relay side of the 330 Ω resistor, right at the LED anode. It takes only about 0.13 mA from the LED current, and it holds the LED off even if the trace from the ESP32 picks up noise.
 
 330 Ω gives about 6 mA ((3.3 V − 1.3 V) / 330 Ω), comfortably above the relay's turn-on current and well within the GPIO limit. Do not put a capacitor on the LED input; it only slows switching.
 
@@ -169,6 +175,8 @@ R (24 VAC) ──┬── relay output ──┬── Y / O/B / G / W1 termina
              └──── SMBJ43CA ────┘
 ```
 
+The relays take R from the terminal side of fuse F1, before the fuse. F1 protects only the electronics; a short on a control wire is caught by the furnace's own 3-5 A fuse, as with any commercial thermostat. Size the R and relay output traces for 3 A.
+
 The SMBJ43CA (43 V stand-off, bidirectional) sits across the relay output and absorbs the voltage spike when a coil switches off. Its clamping voltage at high surge current (about 69 V) is above the 60 V relay rating, so it handles normal coil kickback but not a large external surge. Either choose a TVS with a lower clamping voltage or add an RC snubber if that becomes a concern.
 
 ---
@@ -178,7 +186,7 @@ The SMBJ43CA (43 V stand-off, bidirectional) sits across the relay output and ab
 The furnace supplies **24 VAC**. The buck converter needs DC.
 
 ```
-R ──[ F1: 0466001.NR, 1 A ]──┬──► bridge rectifier ──► C_in 680 µF / 63 V ──► LM2596HVS-5.0 ──► C_out 220 µF / 16 V ──► 5 V ──► J8 pin 2 (VBUS)
+R ──[ F1: 0466001.NR, 1 A ]──┬──► bridge rectifier ──► C1 680 µF / 63 V ──► U2 LM2596HVS-5.0 ──► C2 220 µF / 16 V ──► 5 V ──► J8 pin 2 (VBUS)
                              │                                                                          GND ─► J8 pin 3/4
                          SMBJ43CA
                              │
@@ -187,7 +195,7 @@ C ──────────────────────────
 
 ### Input protection
 - **Fuse F1: Littelfuse 0466001.NR** (1206 size, 1 A, very fast-acting, 63 V). If the board shorts, F1 opens within milliseconds, long before the furnace control board's own 3-5 A fuse reacts, so a fault in the thermostat cannot take the furnace down. 1 A rather than 0.5 A gives margin for the inrush current of the 680 µF input capacitor at power-up. Confirm on the bench that it survives repeated power-ups. It is soldered in, so it must be replaced after it blows.
-- **SMBJ43CA across R and C** (after the fuse, before the rectifier) absorbs fast spikes on the 24 VAC line.
+- **D2, SMBJ43CA across R and C** (after the fuse, before the rectifier) absorbs fast spikes on the 24 VAC line. It must be after F1: TVS diodes usually fail short, and F1 then opens instead of the furnace's fuse.
 - **The 680 µF input capacitor** soaks up short spikes before they reach the LM2596.
 - **No varistor (MOV):** one sized for 24 VAC clamps at about 90 V, above the 60 V limit of the LM2596HVS and the PhotoMOS relays. The furnace transformer already isolates the circuit from mains surges.
 
@@ -197,10 +205,10 @@ The values follow the typical application circuit in the LM2596 datasheet for th
 
 | Part | Value | Notes |
 |------|-------|-------|
-| C_in | 680 µF, 63 V, low-ESR electrolytic: **United Chemi-Con ELXZ630ELL681MM20S** (LXZ series) | Serves as both the rectifier's smoothing capacitor and the regulator's input capacitor. Put it right next to the LM2596's VIN and GND pins. 63 V because an unloaded 24 VAC transformer can measure 28-30 VAC, which rectifies to about 40 V peak. This part is tall; plan room for it in the housing or lay it flat. |
-| C_out | 220 µF, 16 V, low-ESR electrolytic: **United Chemi-Con EGXL160ELL221MJC5S** (GXL series; 400 mA ripple, 0.17 Ω at 100 kHz) | The regulator's control loop depends on this capacitor's ESR, so use a low-ESR electrolytic (switching-supply grade), not a ceramic or a polymer capacitor. |
+| C1 | 680 µF, 63 V, low-ESR electrolytic: **United Chemi-Con ELXZ630ELL681MM20S** (LXZ series) | Serves as both the rectifier's smoothing capacitor and the regulator's input capacitor. Put it right next to the LM2596's VIN and GND pins. 63 V because an unloaded 24 VAC transformer can measure 28-30 VAC, which rectifies to about 40 V peak. This part is tall; plan room for it in the housing or lay it flat. |
+| C2 | 220 µF, 16 V, low-ESR electrolytic: **United Chemi-Con EGXL160ELL221MJC5S** (GXL series; 400 mA ripple, 0.17 Ω at 100 kHz) | The regulator's control loop depends on this capacitor's ESR, so use a low-ESR electrolytic (switching-supply grade), not a ceramic or a polymer capacitor. |
 | L1 | 100 µH, saturation current ≥ 1.5 A, low DC resistance: **Bourns SRP7050WA-101M** (shielded, metal-alloy core; 2 A saturation, 0.357 Ω max) | From the datasheet's 5 V inductor selection chart at 40 V maximum input and 1 A load. The larger inductance keeps ripple current low at the high input voltage, so the 220 µF output capacitor runs well within its rating. |
-| D1 | Schottky, 60 V, ≥ 3 A: **Diodes Inc B360-13-F** (SMC) | Must withstand the full input voltage. The 1N5822/1N5824 shown in many LM2596 circuits are only 40 V/30 V parts and are not suitable here. |
+| D3 | Schottky, 60 V, ≥ 3 A: **Diodes Inc B360-13-F** (SMC) | Must withstand the full input voltage. The 1N5822/1N5824 shown in many LM2596 circuits are only 40 V/30 V parts and are not suitable here. |
 
 Ripple checks (estimates; confirm with a scope on the bench):
 - **Input:** at roughly 0.1 A drawn from the rectified supply (400 mA at 5 V, converted down), 680 µF ripples by about 0.1 A ÷ (120 Hz × 680 µF) ≈ 1.2 V. The input stays far above the 5 V output plus the regulator's dropout, so the output stays steady.
@@ -210,7 +218,11 @@ Ripple checks (estimates; confirm with a scope on the bench):
 
 - Rectified 24-28 VAC is about 33-40 V DC. The **LM2596HVS** (high-voltage version) accepts up to 60 V input. The standard LM2596 is limited to 40 V and is not suitable.
 - The **C wire** must be present at the thermostat location to power it.
-- **Do not plug in USB-C to a computer while the 5 V supply is connected to VBUS.** Both feed the same VBUS net and would back-feed the computer's USB port. Disconnect the 5 V supply when flashing, or add a Schottky diode (D2, B360-13-F) in series with the 5 V feed. D2 drops about 0.4 V, so VBUS sees about 4.6 V, which the board accepts.
+- **Do not plug in USB-C to a computer while the 5 V supply is connected to VBUS.** Both feed the same VBUS net and would back-feed the computer's USB port. Disconnect the 5 V supply when flashing, or add a Schottky diode (D8, B360-13-F; not in the schematic yet) in series with the 5 V feed. D8 drops about 0.4 V, so VBUS sees about 4.6 V, which the board accepts.
+
+### USB and ground (important once installed)
+
+The bridge rectifier means the board's GND is **not** the same as C. Many furnaces tie C to chassis ground. If C is grounded and a USB cable connects the board to an earthed computer (a desktop PC) while it runs from 24 VAC, one bridge diode is bypassed and the transformer is shorted every other half-cycle; F1 should blow. When installed, use a laptop on battery or a USB isolator. On the bench this only matters if the bench transformer's secondary is grounded. A half-wave rectifier (GND = C) would avoid it; see DESIGN_DECISIONS.md.
 
 ### Power budget (5 V)
 
@@ -264,22 +276,23 @@ Turns the backlight on when someone comes within about 1 m of the thermostat. Wi
 | Qty | Part | Purpose | Notes |
 |-----|------|---------|-------|
 | 1 | Waveshare ESP32-S3-Touch-LCD-3.5 | Controller and display | |
-| 2 | Panasonic AQV252G | K1, K2: Y and W1 outputs | DIP-6 through-hole; socket for bench testing |
-| 1 | Panasonic AQW212EH | K3: O/B and G outputs | DIP-8 through-hole; two channels |
-| 1 | BME280 breakout | Room temperature, humidity | I2C |
-| 1 | VL53L4CX breakout (optional) | Wake screen on approach | I2C, 0x29. Not the VL53L4CD |
-| 5 | Littelfuse SMBJ43CA | TVS: 1 across the 24 VAC input, 1 across each relay output | SMB (DO-214AA) |
-| 1 | Littelfuse 0466001.NR | Input fuse F1 (1 A, very fast-acting, 63 V) | 1206 SMD |
-| 4 | Yageo RC1206FR-07330RL (330 Ω) | Relay LED current | 1206, 1 %, 1/4 W; any equivalent is fine |
-| 4 | Yageo RC1206FR-0710KL (10 kΩ) | Pull-downs on relay inputs | 1206, 1 %; any equivalent is fine |
-| 1 | onsemi DF06S | BR1: bridge rectifier, 24 VAC → DC | 600 V, 1.5 A, 4-SDIP SMD. The Diodes Inc DF06S is 1 A with a different footprint; check the maker |
-| 1 | ELXZ630ELL681MM20S (680 µF, 63 V, low-ESR) | C_in: rectifier smoothing and regulator input | United Chemi-Con LXZ; tall can |
-| 1 | EGXL160ELL221MJC5S (220 µF, 16 V, low-ESR) | C_out: regulator output | United Chemi-Con GXL |
-| 1 | UMW LM2596HVS-5.0 | U1: 5 V buck regulator | TO-263-5. Must be the HV version (TI makes only the 40 V LM2596). A module already includes C_in, C_out, L1 and D1 |
+| 2 | Panasonic AQV252G | U4: Y, U5: O/B | DIP-6 through-hole; socket for bench testing |
+| 1 | Panasonic AQW212EH | U3: G (ch 1) and W1 (ch 2) | DIP-8 through-hole; two channels |
+| 1 | BME280 breakout | J1: room temperature, humidity | I2C. Match J1's pin order to the breakout you buy |
+| 1 | VL53L4CX breakout (optional) | J2: wake screen on approach | I2C, 0x29. Not the VL53L4CD |
+| 5 | Littelfuse SMBJ43CA | D2: across the 24 VAC input; D4-D7: across each relay output | SMB (DO-214AA) |
+| 1 | Littelfuse 0466001.NR | F1: input fuse (1 A, very fast-acting, 63 V) | 1206 SMD |
+| 4 | Yageo RC1206FR-07330RL (330 Ω) | R3, R5, R7, R8: relay LED current | 1206, 1 %, 1/4 W; any equivalent is fine |
+| 4 | Yageo RC1206FR-0710KL (10 kΩ) | R4, R6, R9, R10: pull-downs on relay inputs | 1206, 1 %; any equivalent is fine |
+| 1 | onsemi DF06S | D1: bridge rectifier, 24 VAC → DC | 600 V, 1.5 A, 4-SDIP SMD. The Diodes Inc DF06S is 1 A with a different footprint; check the maker |
+| 1 | ELXZ630ELL681MM20S (680 µF, 63 V, low-ESR) | C1: rectifier smoothing and regulator input | United Chemi-Con LXZ; tall can |
+| 1 | EGXL160ELL221MJC5S (220 µF, 16 V, low-ESR) | C2: regulator output | United Chemi-Con GXL |
+| 1 | UMW LM2596HVS-5.0 | U2: 5 V buck regulator | TO-263-5. Must be the HV version (TI makes only the 40 V LM2596). A module already includes C1, C2, L1 and D3 |
 | 1 | Bourns SRP7050WA-101M (100 µH) | L1: regulator inductor | Shielded, 2 A saturation, 0.357 Ω max; discrete build only |
-| 1 | Diodes Inc B360-13-F (60 V, 3 A Schottky) | D1: regulator catch diode | SMC; discrete build only |
-| 1 | Diodes Inc B360-13-F (optional) | D2: USB back-feed protection in the 5 V feed to VBUS | Lets USB be plugged in with the 24 VAC supply connected |
-| 4 | WAGO 2060-1452 | Field wiring terminals: R, C, Y, O/B, G, W1 | PCB terminal blocks |
+| 1 | Diodes Inc B360-13-F (60 V, 3 A Schottky) | D3: regulator catch diode | SMC; discrete build only |
+| 1 | Diodes Inc B360-13-F (optional) | D8: USB back-feed protection in the 5 V feed to VBUS (not in the schematic) | Lets USB be plugged in with the 24 VAC supply connected |
+| 4 | WAGO 2060-1452 | J3: R, C; J5: O/B, Y; J6: G, W1; J4: spare | PCB terminal blocks |
+| 1 | 2 × 16 header, 2.54 mm | J7: connects to the board's header J8 | Check the orientation; see the PCB notes |
 | - | Breadboard, jumper wires | Prototyping | |
 
 ---

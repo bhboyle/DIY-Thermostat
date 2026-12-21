@@ -1,11 +1,12 @@
 # Design Decisions
 
-What was chosen and why, so the reasoning isn't lost. Details and part numbers live in [HARDWARE_SPECIFICATIONS.md](HARDWARE_SPECIFICATIONS.md). Add a line whenever something is decided, and move items out of "Still to decide" when they are settled.
+What was chosen and why, so the reasoning isn't lost. Details and part numbers live in [HARDWARE_SPECIFICATIONS.md](HARDWARE_SPECIFICATIONS.md). Add a line whenever something is decided, and move items out of "Still to decide" when they are settled. The KiCad schematic in `Schematic/DIY-Thermostat/` is the reference for connections and reference designators (U3, J5 and so on); the docs follow it.
 
 ## Still to decide
 
-- **Where the relays take R from: before or after fuse F1.** After F1, the fuse also protects shorted control wires, but the 1 A fuse carries every coil current at once and may blow on start-up surges. Before F1 (the leaning), F1 protects only the electronics, the furnace's own 3-5 A fuse protects the control wires as it does with any commercial thermostat, and the relay output traces must be sized for 3 A.
-- **Which WAGO position gets which wire.** Suggested: J1 = R, C; J2 = Y, O/B; J3 = G, W1; J4 = two spares. Terminal names go on the silkscreen.
+- **Full-bridge or half-wave rectifier.** The full bridge (in the schematic) makes GND differ from C, so a USB cable to an earthed computer can short the transformer if the furnace grounds C (see "USB and ground" in HARDWARE_SPECIFICATIONS.md). A half-wave rectifier makes GND = C, as many commercial thermostats do, at the cost of about twice the input ripple (about 2.5 V, still fine). Until decided: never connect USB from an earthed computer while running on 24 VAC.
+- **Footprints for the remaining parts** (C1, C2, F1, TVS diodes, resistors, J1, J2, J7), and confirm L1's footprint matches the SRP7050WA.
+- **Header J7 orientation on the PCB.** If the Waveshare board mounts face-down, its pin 1 lands on the opposite column; mirror the footprint if needed.
 - **Move the display driver from `ili9xxx` to `mipi_spi`.** ESPHome deprecates `ili9xxx` and will remove it in 2027.5. Do it once the board arrives, so colour inversion and rotation can be checked on the real screen.
 - **Housing and PCB layout.** On hold until the hardware arrives and has been tested on the bench.
 
@@ -36,10 +37,12 @@ What was chosen and why, so the reasoning isn't lost. Details and part numbers l
 
 | Decision | Why |
 |---|---|
-| Panasonic PhotoMOS: AQV252G for Y and W1, AQW212EH for O/B and G | Solid-state, silent, optically isolated, 60 V. Y and W1 get the 2.5 A parts for contactor inrush; O/B and G get the dual 0.5 A part. |
+| Panasonic PhotoMOS: AQV252G for Y (U4) and O/B (U5), AQW212EH for G and W1 (U3) | Solid-state, silent, optically isolated, 60 V. Sized by what each wire drives: Y and O/B go to the outdoor unit's contactor and reversing valve coils (a few hundred mA plus inrush), so they get the 2.5 A parts. G and W1 are inputs on the furnace control board (well under 0.1 A), so they share the dual 0.5 A part. The first version had W1 on an AQV252G and O/B on the AQW212EH, which put the reversing valve coil at the small relay's limit. |
+| Relays take R from before fuse F1 | F1 then protects only the electronics, so the 1 A fuse doesn't carry every coil current and blow on start-up surges. Control-wire shorts are caught by the furnace's own 3-5 A fuse, as with commercial thermostats. R and output traces sized for 3 A. |
+| WAGO layout: J3 = R, C; J5 = O/B, Y; J6 = G, W1; J4 = spare | Power on its own block; outdoor-unit wires together; furnace wires together. Terminal names go on the silkscreen. |
 | 330 Ω LED resistor per relay | About 6 mA LED current: reliably on, well within the GPIO limit. |
-| 10 kΩ pull-down on each relay input | Keeps every relay off while the ESP32 boots, resets, is flashed or is disconnected. Place it near the relay. |
-| SMBJ43CA TVS across each relay output and across the 24 VAC input | Absorbs coil switch-off spikes and fast spikes on the supply line. |
+| 10 kΩ pull-down on each relay input, at the LED anode (relay side of the 330 Ω) | Keeps every relay off while the ESP32 boots, resets, is flashed or is disconnected. |
+| SMBJ43CA TVS across each relay output and across the 24 VAC input (after F1) | Absorbs coil switch-off spikes and fast spikes on the supply line. The input TVS sits after F1 because TVS diodes usually fail short; F1 then opens instead of the furnace's fuse. |
 | Fuse F1: Littelfuse 0466001.NR (1 A, very fast-acting, 1206) | Opens long before the furnace's fuse, so a thermostat fault can't take the furnace down. A resettable fuse (PTC) trips too slowly; a 5 × 20 mm glass fuse is too big. |
 | No MOV (varistor) | A MOV sized for 24 VAC clamps around 90 V, above the 60 V rating of the relays and regulator. The furnace transformer already isolates the circuit from mains surges. |
 
@@ -49,11 +52,11 @@ What was chosen and why, so the reasoning isn't lost. Details and part numbers l
 |---|---|
 | 24 VAC → bridge → LM2596**HVS**-5.0 → 5 V into header VBUS | Rectified 24 VAC reaches about 40 V; the standard LM2596 is limited to 40 V, the HV version to about 57-60 V. |
 | Discrete regulator on the PCB, not a module | Full control of part ratings. Values from the LM2596 datasheet. |
-| C_in 680 µF / 63 V (ELXZ630ELL681MM20S) | Datasheet value. Doubles as the rectifier smoothing capacitor. 63 V because an unloaded transformer can push the input to about 40 V. It's tall; the housing will allow for it. |
-| C_out 220 µF / 16 V low-ESR electrolytic (EGXL160ELL221MJC5S) | Datasheet value. The regulator needs some ESR to stay stable, so not ceramic or polymer. 400 mA ripple rating, 0.17 Ω. |
+| C1 680 µF / 63 V (ELXZ630ELL681MM20S) | Datasheet value. Doubles as the rectifier smoothing capacitor. 63 V because an unloaded transformer can push the input to about 40 V. It's tall; the housing will allow for it. |
+| C2 220 µF / 16 V low-ESR electrolytic (EGXL160ELL221MJC5S) | Datasheet value. The regulator needs some ESR to stay stable, so not ceramic or polymer. 400 mA ripple rating, 0.17 Ω. |
 | L1 100 µH (Bourns SRP7050WA-101M) | From the datasheet's inductor chart at 40 V input and 1 A load. Larger than the common 33 µH, which cuts ripple to about a third so the 220 µF output capacitor runs cool. Shielded, metal-alloy core, 2 A saturation. |
-| D1 60 V Schottky (B360-13-F) | Must withstand the full input voltage. The 1N5822/1N5824 in many LM2596 circuits are only 40 V/30 V parts. |
-| Optional D2 (B360-13-F) in the 5 V feed to VBUS | Allows plugging in USB with the 24 VAC supply connected, without back-feeding the computer. Costs about 0.4 V (VBUS ≈ 4.6 V); confirm on the bench. |
+| D3 60 V Schottky (B360-13-F) | Must withstand the full input voltage. The 1N5822/1N5824 in many LM2596 circuits are only 40 V/30 V parts. |
+| Optional D8 (B360-13-F, not in the schematic yet) in the 5 V feed to VBUS | Allows plugging in USB with the 24 VAC supply connected, without back-feeding the computer. Costs about 0.4 V (VBUS ≈ 4.6 V); confirm on the bench. |
 
 ### Build and tools
 

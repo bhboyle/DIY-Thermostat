@@ -7878,6 +7878,12 @@
 		(uuid "664c1b72-4f8b-4741-8f4b-51ea3c58d698")
 	)
 	(junction
+		(at 77.47 27.94)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "6c9ccd49-d368-4778-9001-6825f551fd84")
+	)
+	(junction
 		(at 40.64 149.86)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -8016,12 +8022,12 @@
 		(uuid "761ff4ea-854f-46f3-8b7f-6a8cc38442a2")
 	)
 	(no_connect
-		(at 236.22 87.63)
-		(uuid "85ab7b59-c787-4a0b-bd7c-fd539a179147")
+		(at 223.52 82.55)
+		(uuid "7b755f48-e23e-4781-b7af-c42bf5236ed2")
 	)
 	(no_connect
-		(at 111.76 115.57)
-		(uuid "8d69a490-6e95-46d2-8a89-7884d57ad065")
+		(at 236.22 87.63)
+		(uuid "85ab7b59-c787-4a0b-bd7c-fd539a179147")
 	)
 	(no_connect
 		(at 223.52 100.33)
@@ -8397,7 +8403,7 @@
 	)
 	(wire
 		(pts
-			(xy 87.63 27.94) (xy 72.39 27.94)
+			(xy 87.63 27.94) (xy 77.47 27.94)
 		)
 		(stroke
 			(width 0)
@@ -8744,6 +8750,16 @@
 			(type default)
 		)
 		(uuid "c9aa8585-25ee-4773-9627-23072a7d1ccc")
+	)
+	(wire
+		(pts
+			(xy 77.47 27.94) (xy 72.39 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d446fff1-5397-4d84-97d2-906cebe17a70")
 	)
 	(wire
 		(pts
@@ -9334,16 +9350,6 @@
 			(justify left bottom)
 		)
 		(uuid "de1c785f-da0b-4161-a5a7-93fe01a25ccf")
-	)
-	(label "5V"
-		(at 236.22 72.39 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e5846b67-dff2-4291-a653-0c8aadabd048")
 	)
 	(label "3.3V"
 		(at 236.22 110.49 0)
@@ -12044,6 +12050,72 @@
 			(project "DIY-Thermostat"
 				(path "/80be4ab1-3dee-45f3-9945-63946af1583f"
 					(reference "#PWR03")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 77.47 27.94 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "d1127209-931a-4516-9f71-61780e8c9832")
+		(property "Reference" "#FLG04"
+			(at 77.47 26.035 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 77.47 22.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 77.47 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 77.47 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 77.47 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "5d3b92c9-5cf4-48ff-871a-41fc86bdd1bc")
+		)
+		(instances
+			(project "DIY-Thermostat"
+				(path "/80be4ab1-3dee-45f3-9945-63946af1583f"
+					(reference "#FLG04")
 					(unit 1)
 				)
 			)

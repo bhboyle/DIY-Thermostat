@@ -27,21 +27,21 @@ The thermostat switches the furnace's 24 VAC control wires with solid-state rela
 | 17 | **O/B** | Heat pump reversing valve: selects heating or cooling. Its polarity is a setting (**O** = energized in cooling, **B** = energized in heating) so either wiring works. |
 | 18 | **Y** | Compressor call (heat pump runs, in heating or cooling) |
 | 21 | **G** | Indoor blower |
-| 38 | **W2** | Auxiliary heat: the propane furnace |
+| 38 | **W1 (AUX)** | Auxiliary heat: the propane furnace |
 | 39 | n/a | Spare |
 
 | Mode | Outputs on |
 |------|-----------|
 | HEAT | Y, G, O/B in heat position |
 | COOL | Y, G, O/B in cool position |
-| AUX HEAT | W2 only (heat pump off; the furnace runs its own blower) |
+| AUX HEAT | W1 only (heat pump off; the furnace runs its own blower) |
 | FAN | G |
 | OFF | none |
 
 Safety rules in the firmware:
 - **Compressor minimum off-time (5 min):** once Y turns off, it stays off for at least 5 minutes, including after a reboot or power cut. The screen shows a countdown.
 - The reversing valve only changes while the compressor is off, so switching between HEAT and COOL always waits out the off-time.
-- The compressor (Y) and the propane furnace (W2) are never on together.
+- The compressor (Y) and the propane furnace (W1) are never on together.
 - The system always starts in OFF; only the O/B setting is remembered across reboots.
 
 ## Hardware
@@ -56,6 +56,8 @@ Safety rules in the firmware:
 | SMBJ43CA, Littelfuse 0466001.NR | Surge protection on the input and relay outputs; 1 A input fuse |
 
 Full pinout, wiring, power design and bill of materials: **[HARDWARE_SPECIFICATIONS.md](HARDWARE_SPECIFICATIONS.md)**
+
+Why each design choice was made, and what is still undecided: **[DESIGN_DECISIONS.md](DESIGN_DECISIONS.md)**
 
 ## Getting Started
 
@@ -75,6 +77,7 @@ DIY-Thermostat/
 ├── README.md                     Overview (this file)
 ├── HARDWARE_SPECIFICATIONS.md    Pinout, wiring, power, BOM
 ├── GETTING_STARTED.md            Flashing and bench-test checklist
+├── DESIGN_DECISIONS.md           Why things were chosen; open questions
 ├── esphome_thermostat_test.yaml  Phase 1 test firmware
 ├── proximity_wake.yaml           Optional VL53L4CX screen-wake add-on
 ├── secrets.yaml.example          Template for secrets.yaml (which is not committed)

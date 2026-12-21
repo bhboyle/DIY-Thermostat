@@ -27,11 +27,11 @@ A thermostat does not switch heavy loads. It connects the furnace's 24 VAC **R**
 | **Y** | Compressor call | Starts the heat pump compressor (outdoor unit). Used in both heating and cooling. |
 | **O/B** | Reversing valve | Selects heat or cool for the heat pump. **O** = energized in cooling (Lennox, York, Carrier, Trane and most brands). **B** = energized in heating (Rheem/Ruud and some others). |
 | **G** | Fan | Runs the indoor blower. |
-| **W2 / E** | Auxiliary heat | Calls the propane furnace. |
+| **W1 (AUX)** | Auxiliary heat | Calls the propane furnace. Heat pump thermostats often label this W2, AUX or E; this house's ecobee has it on W1, so this design uses W1 to match the existing wire. It goes to the furnace's W/W1 terminal. |
 
 **O versus B is a setting, not a separate output.** There is one reversing valve wire, and the firmware has an O/B toggle in case it turns out to be wired the other way. York heat pumps normally use **O**. Confirm on the outdoor unit's terminal board before connecting anything.
 
-**Dual-fuel interlock:** the compressor (Y) and the propane furnace (W2) must never run at the same time. Running the furnace with the heat pump on puts the heat pump coil downstream of the furnace and causes very high refrigerant pressure.
+**Dual-fuel interlock:** the compressor (Y) and the propane furnace (W1) must never run at the same time. Running the furnace with the heat pump on puts the heat pump coil downstream of the furnace and causes very high refrigerant pressure.
 
 ---
 
@@ -76,7 +76,7 @@ GPIOs 22-25 do not exist on the ESP32-S3.
 | 1 | VBAT | 2 | **VBUS (5 V in)** |
 | 3 | GND | 4 | GND |
 | 5 | **IO21 → G (fan)** | 6 | USB_N |
-| 7 | **IO38 → W2 (aux heat)** | 8 | USB_P |
+| 7 | **IO38 → W1 (AUX heat)** | 8 | USB_P |
 | 9 | **IO39 (spare)** | 10 | ESP_SCLK (IO11) |
 | 11 | IO40 | 12 | ESP_MOSI (IO10) |
 | 13 | IO41 | 14 | ESP_MISO (IO9) |
@@ -101,7 +101,7 @@ IO17, 18, 21 and 38-48 are shared with the camera connector. **Leave the camera 
 | 17 | J8-16 | **O/B** | Reversing valve (heat/cool select, O/B setting in firmware) | AQW212EH ch 1 |
 | 18 | J8-18 | **Y** | Compressor call | AQV252G |
 | 21 | J8-5 | **G** | Indoor blower | AQW212EH ch 2 |
-| 38 | J8-7 | **W2** | Auxiliary heat (propane furnace) | AQV252G |
+| 38 | J8-7 | **W1 (AUX)** | Auxiliary heat (propane furnace) | AQV252G |
 | 39 | J8-9 | n/a | Spare / reserved (e.g. second-stage compressor or humidifier) | n/a |
 | 40, 41, 42, 47, 48 | J8 | n/a | Further spares | n/a |
 
@@ -109,7 +109,7 @@ IO17, 18, 21 and 38-48 are shared with the camera connector. **Leave the camera 
 
 "ON" means the relay is closed (R connected to that terminal).
 
-| Mode | Y | O/B (O wiring) | O/B (B wiring) | G | W2 |
+| Mode | Y | O/B (O wiring) | O/B (B wiring) | G | W1 |
 |------|---|----------------|----------------|---|----|
 | OFF | off | off | off | off | off |
 | HEAT (heat pump) | ON | off | ON | ON | off |
@@ -133,7 +133,7 @@ Check every value below against the Panasonic datasheet for the exact part suffi
 | Load voltage | 60 V peak (AC/DC) | 60 V peak (AC/DC) |
 | Load current | about 2.5 A | about 0.5 A per channel |
 | Input | LED, about 1.3 V forward | LED, about 1.3 V forward |
-| Suggested use | Y (compressor contactor), W2 | O/B and G |
+| Suggested use | Y (compressor contactor), W1 | O/B and G |
 
 24 VAC is 34 V peak; at a 28 VAC high line it is about 40 V peak. That is inside the 60 V rating.
 
@@ -150,7 +150,7 @@ GPIO ──[ 10 kΩ ]── GND        (pull-down: keeps the relay off while the
 ### Output circuit (each channel)
 
 ```
-R (24 VAC) ──┬── relay output ──┬── Y / O/B / G / W2 terminal
+R (24 VAC) ──┬── relay output ──┬── Y / O/B / G / W1 terminal
              └──── SMBJ43CA ────┘
 ```
 
@@ -249,7 +249,7 @@ Turns the backlight on when someone comes within about 1 m of the thermostat. Wi
 | Qty | Part | Purpose | Notes |
 |-----|------|---------|-------|
 | 1 | Waveshare ESP32-S3-Touch-LCD-3.5 | Controller and display | |
-| 2 | Panasonic AQV252G | K1, K2: Y and W2 outputs | DIP-6 through-hole; socket for bench testing |
+| 2 | Panasonic AQV252G | K1, K2: Y and W1 outputs | DIP-6 through-hole; socket for bench testing |
 | 1 | Panasonic AQW212EH | K3: O/B and G outputs | DIP-8 through-hole; two channels |
 | 1 | BME280 breakout | Room temperature, humidity | I2C |
 | 1 | VL53L4CX breakout (optional) | Wake screen on approach | I2C, 0x29. Not the VL53L4CD |
@@ -264,7 +264,7 @@ Turns the backlight on when someone comes within about 1 m of the thermostat. Wi
 | 1 | Bourns SRP7050WA-101M (100 µH) | L1: regulator inductor | Shielded, 2 A saturation, 0.357 Ω max; discrete build only |
 | 1 | Diodes Inc B360-13-F (60 V, 3 A Schottky) | D1: regulator catch diode | SMC; discrete build only |
 | 1 | Diodes Inc B360-13-F (optional) | D2: USB back-feed protection in the 5 V feed to VBUS | Lets USB be plugged in with the 24 VAC supply connected |
-| 4 | WAGO 2060-1452 | Field wiring terminals: R, C, Y, O/B, G, W2 | PCB terminal blocks |
+| 4 | WAGO 2060-1452 | Field wiring terminals: R, C, Y, O/B, G, W1 | PCB terminal blocks |
 | - | Breadboard, jumper wires | Prototyping | |
 
 ---

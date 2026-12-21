@@ -11,14 +11,14 @@
 #     after boot, so a power blip cannot short-cycle the compressor.
 #   - The reversing valve (O/B) only changes while Y is off; changing between
 #     HEAT and COOL therefore always waits out the minimum off-time.
-#   - Y and W2 (propane) are never on at the same time.
+#   - Y and W1 (propane) are never on at the same time.
 # Not yet implemented: minimum run-time (Phase 2).
 #
 # Output terminals (standard thermostat wiring designations):
 #   GPIO17  O/B  Reversing valve (heat / cool select)   header J8 pin 16
 #   GPIO18  Y    Compressor call                        header J8 pin 18
 #   GPIO21  G    Indoor blower (fan)                    header J8 pin 5
-#   GPIO38  W2   Auxiliary heat (propane furnace)       header J8 pin 7
+#   GPIO38  W1   Auxiliary heat (propane furnace)       header J8 pin 7
 #   GPIO39  --   Spare / reserved                       header J8 pin 9
 #
 # Pin numbers come from the Waveshare schematic. GPIO17/18/21/38/39 are shared
@@ -134,7 +134,7 @@ switch:
     internal: true
     restore_mode: ALWAYS_OFF
   - platform: gpio
-    id: out_w2
+    id: out_w1
     pin: GPIO38
     internal: true
     restore_mode: ALWAYS_OFF
@@ -387,7 +387,7 @@ lvgl:
             id: lbl_outputs
             x: 20
             y: 240
-            text: "O/B: off   Y: off   G: off   W2: off"
+            text: "O/B: off   Y: off   G: off   W1: off"
             text_color: 0xFFFFFF
         - label:
             x: 20
@@ -440,10 +440,10 @@ script:
                 uint32_t min_off = ${compressor_min_off_s} * 1000UL;
                 return elapsed >= min_off ? 0 : min_off - elapsed;
       - lambda: "id(compressor_waiting) = false;"
-      # Final interlock check: only start in HEAT or COOL, and never with W2 on
+      # Final interlock check: only start in HEAT or COOL, and never with W1 on
       - if:
           condition:
-            lambda: "return (id(current_mode) == 1 || id(current_mode) == 2) && !id(out_w2).state;"
+            lambda: "return (id(current_mode) == 1 || id(current_mode) == 2) && !id(out_w1).state;"
           then:
             - switch.turn_on: out_y
           else:
@@ -474,7 +474,7 @@ script:
   # ---------------------------------------------------------------------------
   - id: set_heat_mode
     then:
-      - switch.turn_off: out_w2
+      - switch.turn_off: out_w1
       - lambda: |-
           id(current_mode) = 1;
           id(mode_name) = "HEAT (heat pump)";
@@ -486,7 +486,7 @@ script:
 
   - id: set_cool_mode
     then:
-      - switch.turn_off: out_w2
+      - switch.turn_off: out_w1
       - lambda: |-
           id(current_mode) = 2;
           id(mode_name) = "COOL";
@@ -505,7 +505,7 @@ script:
       - script.execute: compressor_stop
       - switch.turn_off: out_ob
       - switch.turn_off: out_g
-      - switch.turn_on: out_w2
+      - switch.turn_on: out_w1
       - script.execute: report_state
 
   - id: set_fan_mode
@@ -514,7 +514,7 @@ script:
           id(current_mode) = 4;
           id(mode_name) = "FAN";
       - script.execute: compressor_stop
-      - switch.turn_off: out_w2
+      - switch.turn_off: out_w1
       - switch.turn_off: out_ob
       - switch.turn_on: out_g
       - script.execute: report_state
@@ -525,7 +525,7 @@ script:
           id(current_mode) = 0;
           id(mode_name) = "OFF";
       - script.execute: compressor_stop
-      - switch.turn_off: out_w2
+      - switch.turn_off: out_w1
       - switch.turn_off: out_g
       - switch.turn_off: out_ob
       - script.execute: report_state
@@ -583,7 +583,7 @@ script:
           }
           auto st = [](switch_::Switch *o) { return o->state ? std::string("ON") : std::string("off"); };
           std::string outputs = "O/B: " + st(id(out_ob)) + "   Y: " + y +
-                                "   G: " + st(id(out_g)) + "   W2: " + st(id(out_w2));
+                                "   G: " + st(id(out_g)) + "   W1: " + st(id(out_w1));
           if (!id(compressor_waiting))
             ESP_LOGI("hvac", "%s | %s", id(mode_name).c_str(), outputs.c_str());
           if (id(mode_text).state != id(mode_name))

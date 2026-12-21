@@ -67,7 +67,7 @@ See the header pinout and relay circuits in [HARDWARE_SPECIFICATIONS.md](HARDWAR
 - [ ] J8-16 (IO17) → 330 Ω → AQW212EH ch 1 LED: **O/B**
 - [ ] J8-18 (IO18) → 330 Ω → AQV252G #1 LED: **Y**
 - [ ] J8-5 (IO21) → 330 Ω → AQW212EH ch 2 LED: **G**
-- [ ] J8-7 (IO38) → 330 Ω → AQV252G #2 LED: **W2**
+- [ ] J8-7 (IO38) → 330 Ω → AQV252G #2 LED: **W1**
 - [ ] 10 kΩ from each of those four GPIOs to GND
 - [ ] All LED cathodes to GND (J8-3 or J8-4)
 
@@ -98,12 +98,12 @@ esphome logs esphome_thermostat_test.yaml
 Each change logs a line like:
 ```
 [W][hvac]: Compressor start delayed 287 s (minimum off-time)
-[I][hvac]: HEAT (heat pump) | O/B: off   Y: ON   G: ON   W2: off
+[I][hvac]: HEAT (heat pump) | O/B: off   Y: ON   G: ON   W1: off
 ```
 
 Make sure the O/B button shows **O** (the default), then press each mode and confirm the relays match this table. In HEAT and COOL, Y shows `wait m:ss` first and turns ON when the countdown ends:
 
-| Press | Y | O/B | G | W2 | Screen / log |
+| Press | Y | O/B | G | W1 | Screen / log |
 |-------|---|-----|---|----|--------------|
 | HEAT | ON | off | ON | off | `HEAT (heat pump)` |
 | COOL | ON | **ON** | ON | off | `COOL` |
@@ -131,7 +131,7 @@ Make sure the O/B button shows **O** (the default), then press each mode and con
 - [ ] With Y ON, press HEAT again: Y stays ON with no new wait.
 
 ### Interlocks
-- [ ] Switch quickly between HEAT, AUX HEAT, COOL, AUX HEAT. Y and W2 are never ON together.
+- [ ] Switch quickly between HEAT, AUX HEAT, COOL, AUX HEAT. Y and W1 are never ON together.
 - [ ] After every reboot or power cycle, all four outputs are off.
 - [ ] `compressor_min_off_s` is back to `"300"` if you lowered it.
 

@@ -23,7 +23,6 @@ __pycache__/
 *$py.class
 *.egg-info/
 dist/
-build/
 
 # Logs
 *.log
@@ -35,3 +34,11 @@ test_local/
 
 # Home Assistant / ESPHome Dashboard
 .esphome_cache/
+
+# KiCad
+*-backups/
+*.lck
+fp-info-cache
+_autosave-*
+\#auto_saved_files#
+*.kicad_prl

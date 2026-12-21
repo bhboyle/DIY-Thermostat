@@ -6,6 +6,7 @@ What was chosen and why, so the reasoning isn't lost. Details and part numbers l
 
 - **Where the relays take R from: before or after fuse F1.** After F1, the fuse also protects shorted control wires, but the 1 A fuse carries every coil current at once and may blow on start-up surges. Before F1 (the leaning), F1 protects only the electronics, the furnace's own 3-5 A fuse protects the control wires as it does with any commercial thermostat, and the relay output traces must be sized for 3 A.
 - **Which WAGO position gets which wire.** Suggested: J1 = R, C; J2 = Y, O/B; J3 = G, W1; J4 = two spares. Terminal names go on the silkscreen.
+- **Move the display driver from `ili9xxx` to `mipi_spi`.** ESPHome deprecates `ili9xxx` and will remove it in 2027.5. Do it once the board arrives, so colour inversion and rotation can be checked on the real screen.
 - **Housing and PCB layout.** On hold until the hardware arrives and has been tested on the bench.
 
 ## Decided

@@ -6118,6 +6118,145 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:C"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Unpolarized capacitor"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "C_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762) (xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762) (xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:C_Polarized"
 			(pin_numbers
 				(hide yes)
@@ -7842,6 +7981,12 @@
 		(uuid "27b1dc4b-63a5-4634-a62a-e05ce1ca7693")
 	)
 	(junction
+		(at 67.31 29.21)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "424c8a52-e28e-466a-aa54-4b894292f91d")
+	)
+	(junction
 		(at 41.91 21.59)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -7896,6 +8041,12 @@
 		(uuid "77dd218b-33ce-4397-b4e9-32b21c95c205")
 	)
 	(junction
+		(at 80.01 27.94)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "84dac483-27d5-4d20-be61-0c32b6013986")
+	)
+	(junction
 		(at 106.68 173.99)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -7924,12 +8075,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "ad027df0-16de-4922-a2fc-c9ced701c0ec")
-	)
-	(junction
-		(at 72.39 29.21)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "b6521729-605c-4abd-801e-1546438651f6")
 	)
 	(junction
 		(at 130.81 27.94)
@@ -8293,7 +8438,7 @@
 	)
 	(wire
 		(pts
-			(xy 72.39 39.37) (xy 72.39 36.83)
+			(xy 67.31 39.37) (xy 67.31 36.83)
 		)
 		(stroke
 			(width 0)
@@ -8383,6 +8528,16 @@
 	)
 	(wire
 		(pts
+			(xy 80.01 27.94) (xy 87.63 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5eb9d41e-545f-43db-8c54-3e34ec42fb03")
+	)
+	(wire
+		(pts
 			(xy 100.33 41.91) (xy 100.33 43.18)
 		)
 		(stroke
@@ -8403,7 +8558,7 @@
 	)
 	(wire
 		(pts
-			(xy 87.63 27.94) (xy 77.47 27.94)
+			(xy 77.47 27.94) (xy 80.01 27.94)
 		)
 		(stroke
 			(width 0)
@@ -8523,7 +8678,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 29.21) (xy 72.39 29.21)
+			(xy 63.5 29.21) (xy 67.31 29.21)
 		)
 		(stroke
 			(width 0)
@@ -8540,6 +8695,16 @@
 			(type default)
 		)
 		(uuid "96bb587b-d0d2-49a7-81e5-3f00940f1406")
+	)
+	(wire
+		(pts
+			(xy 67.31 29.21) (xy 72.39 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "97acfc24-9343-48cc-b9cd-4bc0e8a113ca")
 	)
 	(wire
 		(pts
@@ -8910,6 +9075,16 @@
 			(type default)
 		)
 		(uuid "f98cde48-8ff2-4cd1-8673-74665b75e759")
+	)
+	(wire
+		(pts
+			(xy 80.01 38.1) (xy 80.01 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f9f72dee-3254-454e-b9f3-43ee03b2df4f")
 	)
 	(wire
 		(pts
@@ -10806,6 +10981,76 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 80.01 31.75 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "7fe3faf7-4849-458a-8aec-02de25a5aa78")
+		(property "Reference" "C3"
+			(at 83.82 30.4799 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.2uF"
+			(at 83.82 33.0199 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
+			(at 80.9752 35.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 80.01 31.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 80.01 31.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "6b0ca566-f3a5-4d49-ab0b-3aa2763f889f")
+		)
+		(pin "1"
+			(uuid "91a4586e-aa8a-4a5f-8452-5b5344dfd065")
+		)
+		(instances
+			(project "DIY-Thermostat"
+				(path "/80be4ab1-3dee-45f3-9945-63946af1583f"
+					(reference "C3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:L")
 		(at 123.19 33.02 90)
 		(unit 1)
@@ -11723,6 +11968,72 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 80.01 38.1 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "b7cd94b4-8f90-4241-a29f-3dc339b33ccf")
+		(property "Reference" "#PWR012"
+			(at 80.01 44.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 80.01 43.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 80.01 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 80.01 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 80.01 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "70cdfbd7-bff4-449e-ad73-d645696a95b4")
+		)
+		(instances
+			(project "DIY-Thermostat"
+				(path "/80be4ab1-3dee-45f3-9945-63946af1583f"
+					(reference "#PWR012")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:D_TVS")
 		(at 96.52 154.94 90)
 		(unit 1)
@@ -12197,7 +12508,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 72.39 39.37 0)
+		(at 67.31 39.37 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12206,7 +12517,7 @@
 		(fields_autoplaced yes)
 		(uuid "da6d498b-f46e-4071-8c15-178becad8f0f")
 		(property "Reference" "#PWR02"
-			(at 72.39 45.72 0)
+			(at 67.31 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12215,7 +12526,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 72.39 44.45 0)
+			(at 67.31 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12223,7 +12534,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 72.39 39.37 0)
+			(at 67.31 39.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12232,7 +12543,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 72.39 39.37 0)
+			(at 67.31 39.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12241,7 +12552,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 72.39 39.37 0)
+			(at 67.31 39.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12401,7 +12712,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Polarized")
-		(at 72.39 33.02 0)
+		(at 67.31 33.02 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12410,7 +12721,7 @@
 		(fields_autoplaced yes)
 		(uuid "e94ead06-b147-4ec5-88ea-caba40f45d50")
 		(property "Reference" "C1"
-			(at 76.2 30.8609 0)
+			(at 71.12 30.8609 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12419,7 +12730,7 @@
 			)
 		)
 		(property "Value" "680uF"
-			(at 76.2 33.4009 0)
+			(at 71.12 33.4009 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12428,7 +12739,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_THT:CP_Radial_D18.0mm_P7.50mm"
-			(at 73.3552 36.83 0)
+			(at 68.2752 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12437,7 +12748,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 72.39 33.02 0)
+			(at 67.31 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12446,7 +12757,7 @@
 			)
 		)
 		(property "Description" "Polarized capacitor"
-			(at 72.39 33.02 0)
+			(at 67.31 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)

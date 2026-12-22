@@ -159,6 +159,7 @@ Make sure the O/B button shows **B** (the default, matching the ecobee's "energi
 | Touch mirrored or rotated | Add `transform:` (`swap_xy`, `mirror_x`, `mirror_y`) under `touchscreen:`, or change `rotation` under `lvgl:`. |
 | Relay never switches | Measure the GPIO: 3.3 V when ON. Then check the LED orientation and the 330 Ω resistor. |
 | Relay always on | A missing 10 kΩ pull-down, or the LED cathode is not connected to GND. |
+| On 24 VAC, a meter reads several volts (even 20 V+) on an output that is OFF | Usually "ghost voltage": microamps leaking through the cable's capacitance and the PhotoMOS/TVS off-state leakage (about 1 µA), shown as voltage because a digital meter's input is so high-impedance. It is harmless and cannot pull in a contactor or trip a furnace input. Confirm with a meter's LoZ mode or a 10 kΩ resistor across the probes: it should drop to near 0 V. If it stays high under that load, check the relay and wiring. |
 | BME280 missing from the I2C scan | Wiring to J8-26/28, power on 3.3 V, and the SDO level (0x76 vs 0x77). |
 | Screen won't stay on / wakes by itself | Check what the VL53L4CX sees within 1 m (a wall, shelf or reflective window). Adjust `wake_distance_m` in `proximity_wake.yaml`. |
 | VL53L4CX not found (0x29 missing) | Wiring and 3.3 V power. Make sure the part is a VL53L4**CX**. |

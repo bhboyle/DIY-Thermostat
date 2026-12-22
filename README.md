@@ -2,7 +2,7 @@
 
 A Home Assistant-integrated touchscreen thermostat for a **Lennox propane furnace with a York heat pump** (a dual-fuel system), built on the Waveshare ESP32-S3-Touch-LCD-3.5 and ESPHome.
 
-I am waiting on the hardware to arrive before I start working on 3D modeling the housing or doing PCB design. Both will start as soon as the hardware arrives and I can test on the bench.
+> **Work in progress.** The KiCad schematic and PCB in `Schematic/` are in active development and **have not been built or tested**. Don't order boards from them yet. The housing will be designed once the hardware has been tested on the bench.
 
 ## Credits & Inspiration
 
@@ -17,6 +17,8 @@ I am waiting on the hardware to arrive before I start working on 3D modeling the
 ## Status: Phase 1 - Bench Test (hardware not yet tested)
 
 The test firmware (`esphome_thermostat_test.yaml`) passes `esphome config` but has **not yet run on the hardware**. It lets you drive each HVAC output from the touchscreen so you can check the wiring, relays and interlocks on the bench. It does not control temperature yet, and it must not be connected to the furnace or heat pump (see Phase 2).
+
+The schematic and PCB layout (`Schematic/DIY-Thermostat/`) are a first pass: the schematic passes ERC and the layout passes DRC, but no board has been made, and parts (for example C1 and C2, for height) may still change.
 
 ## How It Works
 
@@ -83,7 +85,7 @@ DIY-Thermostat/
 ├── secrets.yaml.example          Template for secrets.yaml (which is not committed)
 ├── LICENSE                       MIT License
 ├── Images/                       Photos and screenshots
-└── Schematic/                    Circuit diagrams
+└── Schematic/                    KiCad schematic and PCB (in development, untested)
 ```
 
 ## Roadmap
@@ -106,7 +108,9 @@ DIY-Thermostat/
 - [ ] Outdoor temperature for the dual-fuel changeover
 
 **Phase 4 - Permanent build**
-- [ ] Schematic and PCB (KiCad) with WAGO 2060 wiring terminals, rectifier and power supply
+- [x] Schematic (KiCad) with WAGO 2060 wiring terminals, rectifier and power supply: first pass, ERC clean
+- [ ] PCB layout: first pass done and DRC clean, still in active development
+- [ ] First boards built and tested
 - [ ] 3D-printed wall enclosure with a ventilated sensor area
 
 ## Resources

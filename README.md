@@ -1,7 +1,5 @@
 # DIY Thermostat - ESP32-S3 Touchscreen for a Dual-Fuel Heat Pump
 
-Inspired by a Designing Good Ideas Youtube video for his project. https://www.youtube.com/watch?v=jybWkeViPYw&t=8s
-
 A Home Assistant-integrated touchscreen thermostat for a **Lennox propane furnace with a York heat pump** (a dual-fuel system), built on the Waveshare ESP32-S3-Touch-LCD-3.5 and ESPHome.
 
 > **Work in progress.** The KiCad schematic and PCB in `Schematic/` are in active development and **have not been built or tested**. Don't order boards from them yet. The housing will be designed once the hardware has been tested on the bench.

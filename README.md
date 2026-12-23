@@ -6,7 +6,7 @@ A Home Assistant-integrated touchscreen thermostat for a **Lennox propane furnac
 
 ## Credits & Inspiration
 
-**Inspired by:** [Smart Thermostat DIY Project](https://www.youtube.com/watch?v=jybWkeViPYw&t=514s) - YouTube tutorial
+**Inspired by:** [Smart Thermostat DIY Project](https://www.youtube.com/watch?v=jybWkeViPYw&t=514s) - by Designing Good Ideas YouTube tutorial
 
 **Main Developer:** Claude (AI assistant) - firmware design, hardware specification and project architecture
 

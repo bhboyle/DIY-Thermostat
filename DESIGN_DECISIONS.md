@@ -5,9 +5,10 @@ What was chosen and why, so the reasoning isn't lost. Details and part numbers l
 ## Still to decide
 
 - **Paper-check J7 before ordering the PCB.** Print the layout at 1:1, hold the Waveshare board over it as it will sit (screen up, socket down) and confirm its 5V pin lands on the "5V" silkscreen label. Repeat with the real board before first power-up.
-- **Confirm C1 and C2 footprints** (18 mm / 7.5 mm pitch and 10 mm / 5.0 mm pitch) against the capacitor datasheets.
+- **Confirm the clearance under the Waveshare board.** The tallest parts under it are now about 10.5 mm (C1/C4/C5). Measure the Waveshare socket height when the board arrives and choose the J7 header so the gap clears them.
 - **Move the display driver from `ili9xxx` to `mipi_spi`.** ESPHome deprecates `ili9xxx` and will remove it in 2027.5. Do it once the board arrives, so colour inversion and rotation can be checked on the real screen.
-- **Housing and PCB layout.** On hold until the hardware arrives and has been tested on the bench.
+- **PCB layout.** First pass done and DRC clean; still in development and untested.
+- **Housing.** Captures the board with built-in standoffs and side hold-downs (no mounting holes on the PCB). Designed after the bench test.
 
 ## Decided
 
@@ -52,8 +53,9 @@ What was chosen and why, so the reasoning isn't lost. Details and part numbers l
 | 24 VAC → bridge → LM2596**HVS**-5.0 → 5 V into header VBUS | Rectified 24 VAC reaches about 40 V; the standard LM2596 is limited to 40 V, the HV version to about 57-60 V. |
 | Full-bridge rectifier (D1, DF06S), not half-wave | Lower ripple, and the board is only updated over OTA once installed, so USB is never connected on the wall. Because GND is not C, never connect USB from an earthed computer while the board runs on 24 VAC from a furnace (or bench transformer) with a grounded secondary; see "USB and ground" in HARDWARE_SPECIFICATIONS.md. |
 | Discrete regulator on the PCB, not a module | Full control of part ratings. Values from the LM2596 datasheet. |
-| C1 680 µF / 63 V (ELXZ630ELL681MM20S) | Datasheet value. Doubles as the rectifier smoothing capacitor. 63 V because an unloaded transformer can push the input to about 40 V. It's tall; the housing will allow for it. |
-| C2 220 µF / 16 V low-ESR electrolytic (EGXL160ELL221MJC5S) | Datasheet value. The regulator needs some ESR to stay stable, so not ceramic or polymer. 400 mA ripple rating, 0.17 Ω. |
+| Input: 3 × 100 µF / 63 V SMD electrolytics (C1, C4, C5: EEE-FK1J101P) plus a 2.2 µF / 100 V ceramic (C3) at U2's VIN | Replaced one 680 µF can (18 × 20 mm), which wouldn't fit under the display. C3 handles the fast switching current, so the electrolytics only smooth the 120 Hz ripple, and 300 µF is plenty (worst-case input stays above about 25 V; U2 needs about 8 V). 63 V kept because the input can reach about 40-44 V; no 63 V part reaches 220-300 µF at 10 mm tall, hence three. 0.35 Ω each is fine on the input, and the ESR damps power-up ringing with C3. |
+| Output: 2 × 220 µF / 16 V SMD electrolytics (C2, C6: EEE-FK1C221P, 8 × 6.2 mm) | Replaced one 10 × 12.5 mm can, for height. Aluminium electrolytic because the LM2596 needs some output ESR to stay stable, so not ceramic or polymer. Two in parallel give about 0.13 Ω (about 40 mV ripple) and 440 µF, inside the datasheet's 82-820 µF range. |
+| Hand-solder footprints for the SMD cans (`libs/Mine/`) | KiCad's CP_Elec footprints with pads extended outward for an iron; inner pad gaps match the stock footprints. |
 | L1 100 µH (Bourns SRP7050WA-101M) | From the datasheet's inductor chart at 40 V input and 1 A load. Larger than the common 33 µH, which cuts ripple to about a third so the 220 µF output capacitor runs cool. Shielded, metal-alloy core, 2 A saturation. |
 | D3 60 V Schottky (B360-13-F) | Must withstand the full input voltage. The 1N5822/1N5824 in many LM2596 circuits are only 40 V/30 V parts. |
 | Optional D8 (B360-13-F, not in the schematic yet) in the 5 V feed to VBUS | Allows plugging in USB with the 24 VAC supply connected, without back-feeding the computer. Costs about 0.4 V (VBUS ≈ 4.6 V); confirm on the bench. |

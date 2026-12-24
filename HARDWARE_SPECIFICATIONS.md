@@ -186,7 +186,7 @@ The SMBJ43CA (43 V stand-off, bidirectional) sits across the relay output and ab
 The furnace supplies **24 VAC**. The buck converter needs DC.
 
 ```
-R ──[ F1: 0466001.NR, 1 A ]──┬──► bridge rectifier ──► C1 680 µF / 63 V ──► U2 LM2596HVS-5.0 ──► C2 220 µF / 16 V ──► 5 V ──► J8 pin 2 (VBUS)
+R ──[ F1: 0466001.NR, 1 A ]──┬──► bridge rectifier ──► C1/C4/C5 3 × 100 µF / 63 V + C3 2.2 µF ──► U2 LM2596HVS-5.0 ──► C2/C6 2 × 220 µF / 16 V ──► 5 V ──► J8 pin 2 (VBUS)
                              │                                                                          GND ─► J8 pin 3/4
                          SMBJ43CA
                              │
@@ -194,9 +194,9 @@ C ──────────────────────────
 ```
 
 ### Input protection
-- **Fuse F1: Littelfuse 0466001.NR** (1206 size, 1 A, very fast-acting, 63 V). If the board shorts, F1 opens within milliseconds, long before the furnace control board's own 3-5 A fuse reacts, so a fault in the thermostat cannot take the furnace down. 1 A rather than 0.5 A gives margin for the inrush current of the 680 µF input capacitor at power-up. Confirm on the bench that it survives repeated power-ups. It is soldered in, so it must be replaced after it blows.
+- **Fuse F1: Littelfuse 0466001.NR** (1206 size, 1 A, very fast-acting, 63 V). If the board shorts, F1 opens within milliseconds, long before the furnace control board's own 3-5 A fuse reacts, so a fault in the thermostat cannot take the furnace down. 1 A rather than 0.5 A gives margin for the inrush current of the 300 µF of input capacitors at power-up. Confirm on the bench that it survives repeated power-ups. It is soldered in, so it must be replaced after it blows.
 - **D2, SMBJ43CA across R and C** (after the fuse, before the rectifier) absorbs fast spikes on the 24 VAC line. It must be after F1: TVS diodes usually fail short, and F1 then opens instead of the furnace's fuse.
-- **The 680 µF input capacitor** soaks up short spikes before they reach the LM2596.
+- **The input capacitors** (C1/C4/C5 and C3) soak up short spikes before they reach the LM2596.
 - **No varistor (MOV):** one sized for 24 VAC clamps at about 90 V, above the 60 V limit of the LM2596HVS and the PhotoMOS relays. The furnace transformer already isolates the circuit from mains surges.
 
 ### Regulator components
@@ -205,14 +205,16 @@ The values follow the typical application circuit in the LM2596 datasheet for th
 
 | Part | Value | Notes |
 |------|-------|-------|
-| C1 | 680 µF, 63 V, low-ESR electrolytic: **United Chemi-Con ELXZ630ELL681MM20S** (LXZ series) | Serves as both the rectifier's smoothing capacitor and the regulator's input capacitor. Put it right next to the LM2596's VIN and GND pins. 63 V because an unloaded 24 VAC transformer can measure 28-30 VAC, which rectifies to about 40 V peak. This part is tall; plan room for it in the housing or lay it flat. |
-| C2 | 220 µF, 16 V, low-ESR electrolytic: **United Chemi-Con EGXL160ELL221MJC5S** (GXL series; 400 mA ripple, 0.17 Ω at 100 kHz) | The regulator's control loop depends on this capacitor's ESR, so use a low-ESR electrolytic (switching-supply grade), not a ceramic or a polymer capacitor. |
-| L1 | 100 µH, saturation current ≥ 1.5 A, low DC resistance: **Bourns SRP7050WA-101M** (shielded, metal-alloy core; 2 A saturation, 0.357 Ω max) | From the datasheet's 5 V inductor selection chart at 40 V maximum input and 1 A load. The larger inductance keeps ripple current low at the high input voltage, so the 220 µF output capacitor runs well within its rating. |
+| C1, C4, C5 | 3 × 100 µF, 63 V SMD electrolytic: **Panasonic EEE-FK1J101P** (FK series; 10 × 10.2 mm, 105 °C; 300 mA ripple at 120 Hz, 0.35 Ω max at 100 kHz) | Rectifier smoothing (bulk), 300 µF total. 63 V because an unloaded 24 VAC transformer can measure 28-30 VAC, which rectifies to about 40 V peak; 50 V parts would run at 80-90 % of their rating. Three low-profile cans replace one 680 µF can (18 × 20 mm) so everything fits under the display. Their moderate ESR also damps ringing between C3 and the supply wiring at power-up. Footprint `mine:CP_Elec_10x10.5_Handsolder` (pads extended for an iron). |
+| C3 | 2.2 µF, **100 V**, X7R ceramic, 1206 | High-frequency input capacitor, right at U2's VIN pin, with a short ground path to U2's tab. Takes the regulator's 150 kHz current pulses so the electrolytics only do bulk smoothing. 100 V because ceramics lose much of their capacitance under DC bias; it still gives about 1 µF at 35 V. |
+| C2, C6 | 2 × 220 µF, 16 V SMD electrolytic: **Panasonic EEE-FK1C221P** (FK series; 8 × 6.2 mm, 105 °C; 300 mA ripple at 100 kHz, 0.26 Ω max) | Output capacitors, 440 µF total (within the datasheet's 82-820 µF range). The regulator's control loop depends on the output capacitor's ESR, so use aluminium electrolytics, not ceramic or polymer. Two in parallel halve the ESR (about 0.13 Ω). Footprint `mine:CP_Elec_8x6.2_HandSolder`. |
+| L1 | 100 µH, saturation current ≥ 1.5 A, low DC resistance: **Bourns SRP7050WA-101M** (shielded, metal-alloy core; 2 A saturation, 0.357 Ω max) | From the datasheet's 5 V inductor selection chart at 40 V maximum input and 1 A load. The larger inductance keeps ripple current low at the high input voltage, so the output capacitors run well within their rating. |
 | D3 | Schottky, 60 V, ≥ 3 A: **Diodes Inc B360-13-F** (SMC) | Must withstand the full input voltage. The 1N5822/1N5824 shown in many LM2596 circuits are only 40 V/30 V parts and are not suitable here. |
 
 Ripple checks (estimates; confirm with a scope on the bench):
-- **Input:** at roughly 0.1 A drawn from the rectified supply (400 mA at 5 V, converted down), 680 µF ripples by about 0.1 A ÷ (120 Hz × 680 µF) ≈ 1.2 V. The input stays far above the 5 V output plus the regulator's dropout, so the output stays steady.
-- **Output:** with 100 µH at 40 V input and 150 kHz, inductor ripple is about 0.3 A peak-to-peak. The output capacitor sees about 0.1 A RMS (rated 400 mA), and the 5 V rail ripples by about 0.3 A × 0.17 Ω ≈ 0.05 V peak-to-peak.
+- **Input:** at roughly 0.1 A drawn from the rectified supply (400 mA at 5 V, converted down), 300 µF ripples by about 0.1 A ÷ (120 Hz × 300 µF) ≈ 2.8 V. Even at low line (about 29 V peak) and a 0.5 A load, the input stays above about 25 V, far above the 8 V or so the regulator needs.
+- **Output:** with 100 µH at 40 V input and 150 kHz, inductor ripple is about 0.3 A peak-to-peak. The output capacitors share about 0.1 A RMS (each rated 300 mA), and the 5 V rail ripples by about 0.3 A × 0.13 Ω ≈ 0.04 V peak-to-peak.
+- **Height:** the tallest power part is now about 10.5 mm (C1/C4/C5), to fit the roughly 11 mm gap under the Waveshare board with a standard header. Confirm the socket height when the board arrives.
 
 ### Notes
 
@@ -285,9 +287,10 @@ Turns the backlight on when someone comes within about 1 m of the thermostat. Wi
 | 4 | Yageo RC1206FR-07330RL (330 Ω) | R3, R5, R7, R8: relay LED current | 1206, 1 %, 1/4 W; any equivalent is fine |
 | 4 | Yageo RC1206FR-0710KL (10 kΩ) | R4, R6, R9, R10: pull-downs on relay inputs | 1206, 1 %; any equivalent is fine |
 | 1 | onsemi DF06S | D1: bridge rectifier, 24 VAC → DC | 600 V, 1.5 A, 4-SDIP SMD. The Diodes Inc DF06S is 1 A with a different footprint; check the maker |
-| 1 | ELXZ630ELL681MM20S (680 µF, 63 V, low-ESR) | C1: rectifier smoothing and regulator input | United Chemi-Con LXZ; tall can |
-| 1 | EGXL160ELL221MJC5S (220 µF, 16 V, low-ESR) | C2: regulator output | United Chemi-Con GXL |
-| 1 | UMW LM2596HVS-5.0 | U2: 5 V buck regulator | TO-263-5. Must be the HV version (TI makes only the 40 V LM2596). A module already includes C1, C2, L1 and D3 |
+| 3 | Panasonic EEE-FK1J101P (100 µF, 63 V) | C1, C4, C5: rectifier smoothing | SMD can, 10 × 10.2 mm |
+| 1 | 2.2 µF, 100 V, X7R, 1206 ceramic | C3: regulator input, at U2's VIN pin | Any maker; must be 100 V |
+| 2 | Panasonic EEE-FK1C221P (220 µF, 16 V) | C2, C6: regulator output | SMD can, 8 × 6.2 mm |
+| 1 | UMW LM2596HVS-5.0 | U2: 5 V buck regulator | TO-263-5. Must be the HV version (TI makes only the 40 V LM2596). A module already includes its own capacitors, inductor and diode |
 | 1 | Bourns SRP7050WA-101M (100 µH) | L1: regulator inductor | Shielded, 2 A saturation, 0.357 Ω max; discrete build only |
 | 1 | Diodes Inc B360-13-F (60 V, 3 A Schottky) | D3: regulator catch diode | SMC; discrete build only |
 | 1 | Diodes Inc B360-13-F (optional) | D8: USB back-feed protection in the 5 V feed to VBUS (not in the schematic) | Lets USB be plugged in with the 24 VAC supply connected |

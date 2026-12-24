@@ -18,7 +18,7 @@ A Home Assistant-integrated touchscreen thermostat for a **Lennox propane furnac
 
 The test firmware (`esphome_thermostat_test.yaml`) passes `esphome config` but has **not yet run on the hardware**. It lets you drive each HVAC output from the touchscreen so you can check the wiring, relays and interlocks on the bench. It does not control temperature yet, and it must not be connected to the furnace or heat pump (see Phase 2).
 
-The schematic and PCB layout (`Schematic/DIY-Thermostat/`) are a first pass: the schematic passes ERC and the layout passes DRC, but no board has been made, and parts (for example C1 and C2, for height) may still change.
+The schematic and PCB layout (`Schematic/DIY-Thermostat/`) are a first pass: the schematic passes ERC and the layout passes DRC, but no board has been made, and parts and layout may still change.
 
 ## How It Works
 
